@@ -1,7 +1,177 @@
-/* this will be the homepage for the application 
-    this file will style the homepage so it can look pleasing to the user.
-    will contain the name of the app at the top and the options on the bottom 
-    ex. home, chat , settings, profile (this will redirect us to modify user details)
+.home-page {
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+  background: #f3f5f1;
+  color: #202321;
 
+  display: flex;
+  flex-direction: column;
+}
 
-*/
+/* Application header */
+.home-header {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 22px 32px;
+
+  background: white;
+  border-bottom: 1px solid #e6e9e3;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Application title */
+.home-header h1 {
+  margin: 0;
+  color: #27643c;
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Main dashboard content */
+.home-main {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 24px 120px;
+  box-sizing: border-box;
+
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Discover Roommates heading */
+.home-main h2 {
+  margin: 0 0 12px;
+  color: #27643c;
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Dashboard description */
+.home-main > p {
+  margin: 0 0 32px;
+  color: #6c746d;
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* Section where MatchCard will appear */
+.match-area {
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Placeholder heading */
+.match-area h3 {
+  margin: 0;
+  color: #27643c;
+  font-size: 20px;
+  font-weight: 650;
+  text-align: center;
+}
+
+/* Placeholder description */
+.match-area > p {
+  margin: 0;
+  color: #6c746d;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Bottom navigation */
+.home-bottom-nav {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 24px;
+
+  background: white;
+  border-top: 1px solid #e6e9e3;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+}
+
+/* Navigation buttons */
+.home-bottom-nav button {
+  padding: 12px 22px;
+  background: transparent;
+  color: #6c746d;
+
+  border: none;
+  border-radius: 10px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+/* Navigation button hover */
+.home-bottom-nav button:hover {
+  background: #dff3df;
+  color: #27643c;
+}
+
+/* Active navigation button - add this class when needed */
+.home-bottom-nav button.active {
+  background: #dff3df;
+  color: #27643c;
+}
+
+/* Keyboard navigation accessibility */
+.home-bottom-nav button:focus-visible {
+  outline: 3px solid #47875a;
+  outline-offset: 3px;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+  .home-header {
+    padding: 18px 16px;
+  }
+
+  .home-header h1 {
+    font-size: 22px;
+  }
+
+  .home-main {
+    padding: 28px 16px 100px;
+  }
+
+  .home-main h2 {
+    font-size: 24px;
+  }
+
+  .home-bottom-nav {
+    gap: 4px;
+    padding: 12px 8px;
+  }
+
+  .home-bottom-nav button {
+    flex: 1;
+    padding: 12px 6px;
+    font-size: 12px;
+  }
+}
