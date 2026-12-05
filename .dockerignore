@@ -1,0 +1,18 @@
+
+# Exclude Git history
+.git
+
+# Exclude installed dependencies
+**/node_modules
+
+# Exclude generated build files
+**/dist
+
+# Exclude local environment variables
+.env
+.env.*
+!.env.example
+
+# Exclude logs and OS files
+**/*.log
+.DS_Store
