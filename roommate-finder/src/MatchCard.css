@@ -1,0 +1,181 @@
+
+/* ==================================================
+   MatchCard.css
+   Roommate profile card styling.
+
+   Matches Login.css and Details.css.
+   ================================================== */
+
+/* Main roommate profile card */
+.match-card {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  overflow: hidden;
+
+  background: white;
+  border: 1px solid #e6e9e3;
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgb(30 50 30 / 7%);
+}
+
+/* Profile image section */
+.match-card-image {
+  width: 100%;
+  min-height: 210px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  background: #dff3df;
+  color: #27643c;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Placeholder avatar */
+.match-card-avatar {
+  font-size: 65px;
+  line-height: 1;
+}
+
+/* Container for roommate information */
+.match-card-content {
+  padding: 28px;
+}
+
+/* Name and compatibility section */
+.match-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  margin-bottom: 20px;
+}
+
+/* Name and age */
+.match-card-heading h2 {
+  margin: 0;
+  color: #27643c;
+  font-size: 24px;
+  text-align: left;
+}
+
+/* Compatibility score */
+.match-card-compatibility {
+  padding: 7px 12px;
+
+  background: #dff3df;
+  color: #27643c;
+
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* Container for profile preferences */
+.match-card-details {
+  padding: 18px;
+  background: #f3f5f1;
+  border-radius: 12px;
+}
+
+/* Individual preference rows */
+.match-card-details p {
+  margin: 0 0 12px;
+  color: #202321;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+/* Remove bottom margin from last preference */
+.match-card-details p:last-child {
+  margin-bottom: 0;
+}
+
+/* Preference labels */
+.match-card-details strong {
+  color: #27643c;
+  font-weight: 650;
+}
+
+/* Container for Like and Dislike */
+.match-card-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Shared button styling */
+.match-card-actions button {
+  flex: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 13px 16px;
+  border: none;
+  border-radius: 9px;
+
+  font-size: 15px;
+  font-weight: 650;
+
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+/* Dislike button */
+.match-card-actions .dislike-button {
+  background: #f0f2ef;
+  color: #687069;
+}
+
+.match-card-actions .dislike-button:hover {
+  background: #e1e5df;
+  transform: translateY(-2px);
+}
+
+/* Like button */
+.match-card-actions .like-button {
+  background: #27643c;
+  color: white;
+}
+
+.match-card-actions .like-button:hover {
+  background: #1e5030;
+  transform: translateY(-2px);
+}
+
+/* Keyboard focus visibility */
+.match-card-actions button:focus-visible {
+  outline: 3px solid #47875a;
+  outline-offset: 3px;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 480px) {
+  .match-card {
+    max-width: 100%;
+  }
+
+  .match-card-image {
+    min-height: 180px;
+  }
+
+  .match-card-content {
+    padding: 20px;
+  }
+
+  .match-card-heading h2 {
+    font-size: 22px;
+  }
+}
