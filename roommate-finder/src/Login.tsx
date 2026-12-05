@@ -57,11 +57,7 @@ function Login({ onAuthenticated }: LoginProps) {
     }
   }
 
-  function switchMode() {
-    setMode(mode === "signup" ? "login" : "signup");
-    setMessage("");
-    setPassword("");
-  }
+
 
   return (
     <main className="page">
