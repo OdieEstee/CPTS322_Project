@@ -3,27 +3,55 @@
  * App.tsx
  *
  * Controls the application flow:
- * Login / Sign Up -> Details Setup -> Home
+ *   Login / Sign Up -> Details Setup (new users only) -> Home
+ *
+ * Once logged in, a top bar switches between Home, My Details and Messages.
+ * Returning users who already saved their details go straight to Home.
  */
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import "./AppNav.css";
 import Login from "./Login.tsx";
 import Details from "./Details.tsx";
 import Home from "./Home.tsx";
+import Messages from "./Messages.tsx";
+import { apiFetch } from "./api.ts";
 
-// User information returned after authentication.
+// The user information returned by the backend after login/signup.
+// token proves who the user is on requests that need it (see api.ts).
 export interface AuthUser {
   id: string;
   email: string;
+  token: string;
 }
 
-type AppPage = "login" | "details" | "home";
+type Page = "home" | "details" | "messages";
+
+const PAGES: { id: Page; label: string }[] = [
+  { id: "home", label: "Home" },
+  { id: "details", label: "My Details" },
+  { id: "messages", label: "Messages" }
+];
 
 function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [page, setPage] = useState<AppPage>("login");
+  const [page, setPage] = useState<Page>("home");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // Used on logout or when the server says the token expired: back to Login.
+  const endSession = useCallback(() => {
+    setUser(null);
+    setPage("home");
+  }, []);
+
+  async function logOut() {
+    if (user) {
+      // Tell the server to forget the token. Log out locally either way.
+      await apiFetch("/api/logout", user.token, { method: "POST" }).catch(() => {});
+    }
+    endSession();
+  }
 
   // Called by Login after successful authentication.
   async function handleAuthenticated(authUser: AuthUser) {
@@ -44,7 +72,7 @@ function App() {
 
       setUser(authUser);
 
-      // Existing users with completed details go to Home.
+      // Existing users with completed details go to Home; new users set up details.
       if (typeof details.name === "string" && details.name.trim()) {
         setPage("home");
       } else {
@@ -66,7 +94,7 @@ function App() {
     return <p>Loading your profile...</p>;
   }
 
-  if (page === "login" || !user) {
+  if (!user) {
     return (
       <>
         <Login onAuthenticated={handleAuthenticated} />
@@ -75,16 +103,32 @@ function App() {
     );
   }
 
-  if (page === "details") {
-    return (
-      <Details
-        userId={user.id}
-        onSaved={handleDetailsSaved}
-      />
-    );
-  }
+  return (
+    <>
+      <nav className="app-nav">
+        <span className="app-nav-brand">R</span>
+        {PAGES.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            className={page === id ? "active" : ""}
+            aria-current={page === id ? "page" : undefined}
+            onClick={() => setPage(id)}
+          >
+            {label}
+          </button>
+        ))}
+        <span className="app-nav-user">{user.email}</span>
+        <button type="button" onClick={logOut}>
+          Log out
+        </button>
+      </nav>
 
-  return <Home />;
+      {page === "home" && <Home />}
+      {page === "details" && <Details userId={user.id} onSaved={handleDetailsSaved} />}
+      {page === "messages" && <Messages user={user} onSessionExpired={endSession} />}
+    </>
+  );
 }
 
 export default App;

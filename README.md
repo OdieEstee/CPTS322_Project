@@ -372,3 +372,46 @@ The actual response may include additional fields.
 ---
 
 **Roommate Finder — CptS 322 | Washington State University**
+
+## 8. Messaging
+
+
+Matched users can send each other text messages from the **Messages** tab.
+The tables (`sessions`, `matches`, `messages`) are in `db/messaging.sql`. The server
+creates them automatically when it starts, so existing databases don't need a reset.
+
+The matching feature isn't built yet, so make a test match by hand:
+
+1. With `npm run dev` running, sign up two accounts in the app (for example in a normal
+   window and a private window).
+2. Match them:
+   ```
+   npm run match -- first@example.com second@example.com
+   ```
+3. Open **Messages** in both windows and chat. New messages show up within about 2 seconds.
+
+Add `--unmatch` to the end of step 2 to delete the match and its messages.
+
+**For the matching feature:** when two users match, call
+`store.createMatch(userIdA, userIdB)` (in `roommate-finder/server/store.js`). That's all
+messaging needs; the conversation appears in both users' Messages tab. To open a chat
+from a match card, render `<Messages user={user} initialMatchId={matchId} ... />`.
+
+**Tests:**
+
+| Command | What it checks |
+| --- | --- |
+| `npm test` | Messaging rules (login required, only the two matched users can read/send, input checks). No database needed. |
+| `npm run test:e2e` | A full conversation through the real server and database. Run `npm run db:up` and `npm run dev` first. It deletes the accounts it creates. |
+
+### Moving old accounts out of `users.txt`
+
+Accounts used to be saved in `roommate-finder/server/users.txt`. To copy them into the
+database once (passwords keep working):
+
+```
+npm run db:up
+npm run migrate --prefix roommate-finder
+```
+
+After that, `users.txt` isn't used anymore and can be deleted.
