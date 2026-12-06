@@ -1,493 +1,401 @@
-# CPTS322_Project
-The semester project made for CPTS 322 at WSU
-
 # Roommate Finder
 
 **CptS 322 — Software Design | Washington State University**
 
-A full-stack web application designed to help students find compatible roommates based on their lifestyles, interests, and living preferences.
+A full-stack web app that helps students find compatible roommates. Users sign up, describe
+their lifestyle, swipe through other students (Like / Dislike), and chat once they match.
 
-**Technologies:** React, TypeScript, Vite, Node.js, Express, PostgreSQL, and Docker.
-
----
-
-## Quick Start
-
-For developers who have already installed the dependencies and configured the database:
-
-| Step | Service | Command | Directory |
-|:---:|---|---|---|
-| 1 | PostgreSQL | `docker compose up -d db` | `CPTS322_Project` |
-| 2 | Express Backend | `npm run server` | `roommate-finder` |
-| 3 | React Frontend | `npm run dev` | `roommate-finder` |
-
-> **Note:** PostgreSQL runs in the background. Only the Express and React terminals need to remain active.
-
-**Shortcut:** from `CPTS322_Project`, `npm run db:up` starts the database and `npm run dev` starts both Express and React in one terminal.
-
-**First time?** Run `npm run seed` to add 8 demo roommates, so the Home page has people to Like and Dislike (see [9. Matching](#9-matching-like--dislike)).
-
-| Application | URL |
-|---|---|
-| Roommate Finder | http://localhost:5173/ |
-| Backend Health Check | http://localhost:3001/api/health |
+**Built with:** React + TypeScript + Vite (frontend), Node.js + Express (backend),
+PostgreSQL 16 in Docker (database).
 
 ---
 
-## 1. Technology Stack
+## ⚡ Quick Start — already set up?
 
-| Technology | Purpose |
-|---|---|
-| React | Frontend user interface |
-| TypeScript | Type-safe frontend development |
-| Vite | Frontend development and builds |
-| Node.js | JavaScript runtime |
-| Express | Backend REST API |
-| PostgreSQL 16 | Persistent user and roommate information |
-| Docker Compose | Database container management |
-| bcryptjs | Password hashing |
-| Git / GitHub | Version control |
-
----
-
-## 2. Installation
-
-### Prerequisites
-
-Before running the application, install:
-
-| Software | Purpose | Download |
-|---|---|---|
-| Node.js | Run the frontend and backend | [Node.js](https://nodejs.org/) |
-| Docker Desktop | Run PostgreSQL | [Docker](https://www.docker.com/products/docker-desktop/) |
-| Git | Clone and manage the repository | [Git](https://git-scm.com/) |
-| Visual Studio Code | Recommended development environment | [VS Code](https://code.visualstudio.com/) |
-
-Node.js 22 is recommended for this project.
-
-Verify the installations:
+If you've run the project before (packages installed, `.env` file created), this is all you need.
+Run everything from the `CPTS322_Project` folder, with **Docker Desktop open**:
 
 ```bash
-node -v
+git pull                 # get your teammates' latest changes
+npm run db:up            # start the database (keeps running in the background)
+npm run dev              # start the backend + frontend (leave this running)
+```
+
+Then open **http://localhost:5173**.
+
+> If `git pull` brought in new packages, run `npm install && npm install --prefix roommate-finder` first.
+> Want people to swipe on? Run `npm run seed` (see [Demo roommates](#demo-roommates)).
+
+**First time here?** Follow [First-Time Setup](#first-time-setup) below instead.
+
+---
+
+## Contents
+
+1. [What the App Does](#what-the-app-does)
+2. [First-Time Setup](#first-time-setup)
+3. [Using the App](#using-the-app)
+4. [Everyday Commands](#everyday-commands)
+5. [Tests](#tests)
+6. [Project Structure](#project-structure)
+7. [Database](#database)
+8. [API Reference](#api-reference)
+9. [Troubleshooting](#troubleshooting)
+10. [Working as a Team (Git)](#working-as-a-team-git)
+
+---
+
+## What the App Does
+
+```text
+Log In / Sign Up
+      │
+      ├── New user ──────► My Details (name, age, hobbies, bedtime, cleanliness, pets)
+      │                          │
+      ▼                          ▼
+Home ◄───────────────────────────┘
+  │   One roommate at a time, best match first
+  │   Like ► card slides right     Dislike ◄ card slides left
+  │
+  ├── Both people Liked each other ──► "It's a match!" ──► Messages (chat)
+  │
+  └── Everyone seen ──► "You've searched through all current users!"
+```
+
+Returning users who already saved their details go straight to Home. The top bar switches
+between **Home**, **My Details** and **Messages**, and has a **Log out** button.
+
+---
+
+## First-Time Setup
+
+Do these steps once on a new computer. Every command runs in a terminal
+(on Mac: the Terminal app, or the terminal inside VS Code).
+
+### Step 1 — Install the tools
+
+| Tool | Why it's needed | Download |
+|---|---|---|
+| **Node.js 22 (LTS) or newer** | Runs the frontend and backend | [nodejs.org](https://nodejs.org/) |
+| **Docker Desktop** | Runs the PostgreSQL database, so you don't install PostgreSQL yourself | [docker.com](https://www.docker.com/products/docker-desktop/) |
+| **Git** | Downloads the code and shares changes | [git-scm.com](https://git-scm.com/) |
+| VS Code *(optional)* | Recommended editor | [code.visualstudio.com](https://code.visualstudio.com/) |
+
+Check they're installed (each should print a version number):
+
+```bash
+node -v              # v22.x or newer
 npm -v
 docker --version
-docker compose version
 git --version
 ```
 
-### Step 1 — Clone the Repository
+### Step 2 — Download the project
 
 ```bash
 git clone https://github.com/OdieEstee/CPTS322_Project.git
 cd CPTS322_Project
 ```
 
-If the latest integrated code is on the `matchcard` branch:
+All the commands below are run from this `CPTS322_Project` folder.
 
-```bash
-git switch matchcard
-```
-
-### Step 2 — Install Dependencies
-
-From the main project directory:
-
-```bash
-npm install --prefix roommate-finder
-```
-
-This installs the packages defined in `roommate-finder/package.json`.
-
-### Step 3 — Configure Environment Variables
-
-Create a local environment file:
+### Step 3 — Create your settings file
 
 ```bash
 cp .env.example .env
 ```
 
-Open `.env` and configure the PostgreSQL connection.
+This copies the template into `.env`, which holds the database name, user and password. The
+defaults work for local development, so you don't need to edit it. `.env` is never uploaded to
+GitHub.
 
-Example:
+> If you already have PostgreSQL installed on your computer, port 5432 may be taken. In that
+> case open `.env` and change `POSTGRES_PORT=5432` to `POSTGRES_PORT=5433`.
 
-```dotenv
-POSTGRES_DB=roommate_finder
-POSTGRES_USER=roommate_user
-POSTGRES_PASSWORD=your_local_password
-POSTGRES_PORT=5432
-POSTGRES_HOST=localhost
-```
-
-The settings must match your local PostgreSQL configuration.
-
-> **Important:** Never commit `.env` or real database passwords to GitHub. Use `.env.example` to document the required variables.
-
----
-
-## 3. Running the Application
-
-The application requires three services: PostgreSQL, Express, and React.
-
-### Terminal 1 — PostgreSQL Database ###
-
-**Directory:** `CPTS322_Project/`
+### Step 4 — Install the packages
 
 ```bash
-docker compose up -d db
+npm install
+npm install --prefix roommate-finder
 ```
 
-Verify that the container is running:
+The first command installs the tool that starts the frontend and backend together; the second
+installs the app's own packages (React, Express, etc.). This can take a minute.
+
+### Step 5 — Start the database
+
+Open **Docker Desktop** and wait until it says it's running. Then:
+
+```bash
+npm run db:up
+```
+
+The first time, Docker downloads PostgreSQL and creates all the tables automatically
+(from the files in `db/`). Check it's up:
 
 ```bash
 docker ps
 ```
 
-Expected container:
+You should see a container named `roommate_db` with status `Up (healthy)`.
 
-```text
-roommate_db    Up (healthy)
-```
-
-PostgreSQL runs in detached mode, so the terminal can be reused after startup.
-
-### Terminal 2 — Express Backend ###
-
-**Directory:** `CPTS322_Project/roommate-finder/`
-
-```bash
-npm run server
-```
-
-Expected output:
-
-```text
-Backend running at http://localhost:3001
-Connected to PostgreSQL.
-```
-
-Leave this terminal running.
-
-### Terminal 3 — React Frontend ###
-
-**Directory:** `CPTS322_Project/roommate-finder/`
+### Step 6 — Start the app
 
 ```bash
 npm run dev
 ```
 
-Expected output:
+This starts both parts in one terminal. Leave it running. You should see:
 
 ```text
-VITE ready
-Local: http://localhost:5173/
+[EXPRESS] Backend running at http://localhost:3001
+[EXPRESS] Connected to PostgreSQL.
+[EXPRESS] Messaging tables are ready.
+[EXPRESS] Matching tables are ready.
+[REACT]   ➜  Local:   http://localhost:5173/
 ```
 
-Leave this terminal running.
+### Step 7 — Open the app
 
-### Service Verification
+Go to **http://localhost:5173**, click **Sign Up**, create an account (password: 8+ characters),
+and fill in **My Details**.
 
-| Service | Address / Port | Expected Result |
-|---|---|---|
-| React Frontend | http://localhost:5173/ | Application loads |
-| Express Backend | http://localhost:3001/api/health | JSON health response |
-| PostgreSQL | `localhost:5432` | Successful database connection |
+### Step 8 — Add demo roommates (recommended)
 
-A successful backend health check returns:
-
-```json
-{
-  "status": "ok",
-  "service": "Roommate Finder backend",
-  "database": "ok"
-}
-```
-
-> **Note:** Opening `http://localhost:3001/` may display `Cannot GET /`. This is normal because Express serves the API, while React runs on port 5173.
-
----
-
-## 4. Project Structure
-
-```text
-CPTS322_Project/
-│
-├── db/
-│   ├── init.sql
-│   ├── matching.sql
-│   └── messaging.sql
-│
-├── roommate-finder/
-│   │
-│   ├── server/
-│   │   ├── server.js
-│   │   ├── db.js
-│   │   ├── auth.js
-│   │   ├── matching.js
-│   │   ├── compatibility.js
-│   │   ├── messaging.js
-│   │   ├── store.js
-│   │   ├── seed-demo-users.js
-│   │   └── tests/
-│   │
-│   ├── src/
-│   │   ├── App.tsx
-│   │   ├── Login.tsx
-│   │   ├── Login.css
-│   │   ├── Details.tsx
-│   │   ├── Details.css
-│   │   ├── Home.tsx
-│   │   ├── Home.css
-│   │   ├── MatchCard.tsx
-│   │   ├── MatchCard.css
-│   │   ├── Messages.tsx
-│   │   ├── Messages.css
-│   │   ├── AppNav.css
-│   │   └── api.ts
-│   │
-│   ├── package.json
-│   └── vite.config.ts
-│
-├── .env.example
-├── .dockerignore
-├── .gitignore
-├── Dockerfile
-├── docker-compose.yml
-└── README.md
-```
-
-### File Responsibilities
-
-| File | Description |
-|---|---|
-| `App.tsx` | Controls the flow (Login → Details → Home) and the top bar (Home, My Details, Messages) |
-| `Login.tsx` | Handles user authentication |
-| `Details.tsx` | Collects and saves roommate preferences |
-| `Home.tsx` | Shows one roommate at a time, saves Likes/Dislikes, lists your picks |
-| `MatchCard.tsx` | Displays roommate information and Like/Dislike buttons, with the swipe animation |
-| `Messages.tsx` | Chat between matched users |
-| `api.ts` | Sends requests to the backend with the login token |
-| `server.js` | Express API endpoints |
-| `db.js` | PostgreSQL connection |
-| `matching.js` | Like/Dislike API: `/api/candidates`, `/api/swipes` |
-| `compatibility.js` | Calculates the "% Match" score |
-| `messaging.js` / `auth.js` | Messaging API and login tokens |
-| `store.js` | Database queries for sessions, swipes, matches and messages |
-| `db/init.sql` | Tables for accounts and details |
-| `db/matching.sql` | The `swipes` table (Likes and Dislikes) |
-| `db/messaging.sql` | Tables for login sessions, matches and messages |
-| `docker-compose.yml` | PostgreSQL container configuration |
-
----
-
-## 5. Database Management
-
-Roommate Finder uses PostgreSQL 16 running in a Docker container named `roommate_db`.
-
-The database stores information in a persistent Docker volume, allowing records to survive ordinary container restarts.
-
-### Database Tables
-
-| Table | Information Stored |
-|---|---|
-| `users` | User IDs, emails, hashed passwords, creation dates |
-| `user_details` | Names, ages, hobbies, bedtime, cleanliness, pet preferences |
-| `swipes` | Every Like and Dislike: who decided, about whom, and which way |
-| `matches` | Pairs of users who liked each other |
-| `messages` | Chat messages inside a match |
-| `sessions` | Login tokens (stored as hashes) |
-
-### Access PostgreSQL
-
-Run:
-
-```bash
-docker exec -it roommate_db psql -U roommate_user -d roommate_finder
-```
-
-### Useful PostgreSQL Commands
-
-| Command | Purpose |
-|---|---|
-| `\dt` | List all tables |
-| `SELECT id, email FROM users;` | View registered users |
-| `SELECT * FROM user_details;` | View saved roommate preferences |
-| `\q` | Exit PostgreSQL |
-
-### Clear Test Data
-
-**Warning:** The following commands permanently remove stored data. Use them only on a disposable local development database.
-
-To delete existing users and their saved roommate details while preserving the table structure:
-
-```sql
-TRUNCATE TABLE users CASCADE;
-```
-
-To completely reset the Compose-managed database volume:
-
-```bash
-docker compose down -v
-docker compose up -d db
-```
-
-A complete reset is not required for normal development. Do not delete volumes containing data you want to keep.
-
----
-
-## 6. Development Commands
-
-### Frequently Used Commands
-
-| Command | Directory | Purpose |
-|---|---|---|
-| `docker compose up -d db` | Project root | Start PostgreSQL |
-| `docker ps` | Any | Show running containers |
-| `docker compose down` | Project root | Stop Docker Compose services |
-| `npm run server` | `roommate-finder` | Start Express backend |
-| `npm run dev` | `roommate-finder` | Start React frontend |
-| `npm run build` | `roommate-finder` | Compile TypeScript and build frontend |
-| `npm run lint` | `roommate-finder` | Run ESLint |
-| `git status` | Repository | View modified files |
-| `git branch --show-current` | Repository | Show current Git branch |
-
-### Stopping the Application
-
-To stop Express or Vite:
-
-```text
-Control + C
-```
-
-To stop PostgreSQL while keeping its persistent volume:
-
-```bash
-docker compose down
-```
-
-Do not add `-v` unless you intentionally want to remove the database volume.
-
----
-
-## 7. Troubleshooting
-
-| Problem | Possible Cause | Solution |
-|---|---|---|
-| `Failed to fetch` | Backend is not running | Start Express and check port 3001 |
-| `Cannot GET /` | Opening the Express root URL | Open the React website at port 5173 |
-| `Missing script: db:up` | No script defined in root package.json | Use `docker compose up -d db` |
-| `Cannot find module './db.js'` | Missing database connection file | Check `roommate-finder/server/db.js` |
-| Database connection failed | Docker stopped or incorrect credentials | Check `docker ps` and `.env` |
-| TypeScript errors | Code or type mismatch | Fix the reported file and line |
-| Changes not showing | Wrong Git branch or unsaved files | Check `git status` and save files |
-| Port already in use | Another process is running | Stop the duplicate service |
-
-### Confirm the Backend Is Working
-
-Open:
-
-http://localhost:3001/api/health
-
-The response should contain:
-
-```json
-{
-  "status": "ok",
-  "database": "ok"
-}
-```
-
-The actual response may include additional fields.
-
-
-## 8. Messaging
-
-
-Matched users can send each other text messages from the **Messages** tab.
-The tables (`sessions`, `matches`, `messages`) are in `db/messaging.sql`. The server
-creates them automatically when it starts, so existing databases don't need a reset.
-
-Matches are made on the Home page when two people Like each other (see section 9).
-To make a test match by hand instead:
-
-1. With `npm run dev` running, sign up two accounts in the app (for example in a normal
-   window and a private window).
-2. Match them:
-   ```
-   npm run match -- first@example.com second@example.com
-   ```
-3. Open **Messages** in both windows and chat. New messages show up within about 2 seconds.
-
-Add `--unmatch` to the end of step 2 to delete the match and its messages.
-
-Behind the scenes, a match is created by `store.createMatch(userIdA, userIdB)`
-(in `roommate-finder/server/store.js`); the conversation then appears in both
-users' Messages tab.
-
-**Tests:**
-
-| Command | What it checks |
-| --- | --- |
-| `npm test` | Messaging and matching rules (login required, only matched users can chat, mutual Likes make a match, input checks). No database needed. |
-| `npm run test:e2e` | A full conversation through the real server and database. Run `npm run db:up` and `npm run dev` first. It deletes the accounts it creates. |
-
-### Moving old accounts out of `users.txt`
-
-Accounts used to be saved in `roommate-finder/server/users.txt`. To copy them into the
-database once (passwords keep working):
-
-```
-npm run db:up
-npm run migrate --prefix roommate-finder
-```
-
-After that, `users.txt` isn't used anymore and can be deleted.
-
-## 9. Matching (Like / Dislike)
-
-The **Home** page shows one roommate at a time, with the best compatibility first.
-
-| Action | What happens |
-| --- | --- |
-| **Like** (or the → key) | The card slides right and the Like is saved. |
-| **Dislike** (or the ← key) | The card slides left and the Dislike is saved. |
-| Both people Like each other | It's a match: Home offers **Send a message**, and the chat appears in **Messages** for both. |
-| Everyone has been seen | Home says *"You've searched through all current users!"* with a count of your likes, passes and matches, plus buttons to check for new people or see the people you passed on again. |
-
-Every decision is stored in the `swipes` table (`db/matching.sql`), so people you've already
-seen don't come back after logging out. **Your picks**, under the card, lists everyone you've
-liked and passed on.
-
-Only accounts that have saved their details are shown. The **% Match** score compares
-cleanliness, bedtime, pets and shared hobbies (`roommate-finder/server/compatibility.js`);
-it appears once you've saved your own details.
-
-### Demo roommates
+A new database has no other users, so there's no one to swipe on. In a **second terminal**
+(also in `CPTS322_Project`):
 
 ```bash
 npm run seed
 ```
 
-adds 8 demo roommates (Alex, Jordan, Sam, ...). Each can log in with `<name>@demo.roommate`
-and the password `demo-password`, for example `alex@demo.roommate`. Running it again is harmless.
+#### Demo roommates
 
-To test matching and messaging in one step, make every demo roommate Like you first:
+`npm run seed` adds 8 demo roommates (Alex, Jordan, Sam, Taylor, Morgan, Casey, Riley, Jamie).
+Each can log in with `<name>@demo.roommate` and the password `demo-password`,
+for example `alex@demo.roommate`. Running it again is harmless.
+
+To try matching and messaging right away, make every demo roommate Like **you** first:
 
 ```bash
 npm run seed -- --like-me you@example.com
 ```
 
-Then any demo roommate you Like on the Home page becomes an instant match.
+Now any demo roommate you Like on Home becomes an instant match.
 
-### API
+---
 
-All routes need the login token (`Authorization: Bearer <token>`).
+## Using the App
 
-| Route | Purpose |
-| --- | --- |
-| `GET /api/candidates` | People not yet liked or disliked, best match first |
-| `POST /api/swipes` | Save a decision: `{ "targetId": "<user id>", "liked": true }`; answers `{ matched, matchId }` |
-| `GET /api/swipes` | Everyone you've liked or disliked |
-| `DELETE /api/swipes/passed` | Forget your Dislikes so those people show up again |
+| Page | What you can do |
+|---|---|
+| **Log In / Sign Up** | Create an account or log in. Passwords are hashed with bcrypt and never stored as plain text. |
+| **My Details** | Your name, age (18+), hobbies, bedtime, cleanliness and pet preferences. Saving takes you to Home. |
+| **Home** | See one roommate at a time with a **% Match** score. **Like** (or the → key) or **Dislike** (or ←). Your choices are listed under **Your picks**. |
+| **Messages** | Chat with anyone you've matched with. New messages appear within about 2 seconds. |
+
+**How matching works**
+
+- Every Like and Dislike is saved, so people you've already seen don't come back after you log out.
+- When two people Like each other, it's a **match**: Home shows *"It's a match!"* with a
+  **Send a message** button, and the chat appears in **Messages** for both people.
+- When you've seen everyone, Home says *"You've searched through all current users!"* with a
+  count of your likes, passes and matches. **See the ones you passed on again** brings back the
+  people you disliked.
+- Only users who have saved their details are shown. The **% Match** score compares cleanliness,
+  bedtime, pets and shared hobbies, and appears once you've saved your own details.
+
+**Testing with two real accounts:** open the app in a normal window and a private window, sign
+up two accounts, and have each Like the other.
+
+---
+
+## Everyday Commands
+
+Run these from the `CPTS322_Project` folder.
+
+| Command | What it does |
+|---|---|
+| `npm run db:up` | Start the database |
+| `npm run dev` | Start the backend and frontend together |
+| `npm run seed` | Add the demo roommates |
+| `npm run match -- a@x.com b@x.com` | Make two accounts a match by hand (`--unmatch` to undo) |
+| `npm test` | Run the automated tests |
+| `npm run db:down` | Stop the database (your data is kept) |
+| `npm run db:reset` | ⚠️ **Delete all data** and rebuild the tables |
+
+**Stopping the app:** press **Ctrl + C** in the terminal running `npm run dev`, then
+`npm run db:down` if you also want to stop the database.
+
+**Running the parts separately** (useful when debugging), each in its own terminal:
+
+```bash
+npm run server --prefix roommate-finder   # backend only  (port 3001)
+npm run dev --prefix roommate-finder      # frontend only (port 5173)
+```
+
+**Checking code** (from the `roommate-finder` folder): `npm run lint` checks style, and
+`npm run build` checks TypeScript and builds the production frontend.
+
+---
+
+## Tests
+
+| Command | What it checks |
+|---|---|
+| `npm test` | Login tokens, messaging (only matched users can chat) and matching (mutual Likes make a match, already-seen people are skipped, input checks). Doesn't need the database. |
+| `npm run test:e2e` | A full conversation through the real server and database. Run `npm run db:up` and `npm run dev` first. It deletes the accounts it creates. |
+
+---
+
+## Project Structure
+
+```text
+CPTS322_Project/
+├── db/                          Database tables (Docker runs these on first start)
+│   ├── init.sql                 users, user_details
+│   ├── matching.sql             swipes (Likes and Dislikes)
+│   └── messaging.sql            sessions, matches, messages
+│
+├── roommate-finder/
+│   ├── server/                  Express backend (port 3001)
+│   │   ├── server.js            Starts the server; sign up, log in, details routes
+│   │   ├── db.js                Connects to PostgreSQL using .env
+│   │   ├── auth.js              Login tokens and log out
+│   │   ├── matching.js          Like / Dislike routes
+│   │   ├── compatibility.js     The "% Match" score
+│   │   ├── messaging.js         Chat routes
+│   │   ├── store.js             Database queries for sessions, swipes, matches, messages
+│   │   ├── memory-store.js      In-memory copy of store.js, used by the tests
+│   │   ├── seed-demo-users.js   npm run seed
+│   │   ├── match-users.js       npm run match
+│   │   ├── migrate-users-txt.js One-time import of old users.txt accounts
+│   │   └── tests/               Automated tests
+│   │
+│   ├── src/                     React frontend (port 5173)
+│   │   ├── App.tsx              Page flow and the top bar
+│   │   ├── Login.tsx            Log in / sign up
+│   │   ├── Details.tsx          My Details form
+│   │   ├── Home.tsx             Swiping, matches, "Your picks"
+│   │   ├── MatchCard.tsx        One roommate's card with Like / Dislike
+│   │   ├── Messages.tsx         Chat
+│   │   ├── api.ts               Sends requests with the login token
+│   │   └── *.css                Styles for each page
+│   │
+│   └── package.json             App packages and scripts
+│
+├── .env.example                 Template for .env (database settings)
+├── docker-compose.yml           The PostgreSQL container
+├── Dockerfile                   Builds the app into one container (optional)
+└── package.json                 Shortcuts: db:up, dev, seed, test, ...
+```
+
+---
+
+## Database
+
+PostgreSQL 16 runs in a Docker container named `roommate_db`. Data is kept in a Docker volume,
+so it survives restarts and `npm run db:down`. Only `npm run db:reset` deletes it.
+
+| Table | What it stores |
+|---|---|
+| `users` | Accounts: id, email, hashed password |
+| `user_details` | Name, age, hobbies, bedtime, cleanliness, pets |
+| `swipes` | Every Like and Dislike: who decided, about whom, and which way |
+| `matches` | Pairs of users who Liked each other |
+| `messages` | Chat messages inside a match |
+| `sessions` | Login tokens (stored only as hashes) |
+
+New tables are created automatically when the server starts, so pulling a teammate's changes
+never requires a reset. If you change `db/init.sql` itself, run `npm run db:reset` so it runs again.
+
+**Looking inside the database:**
+
+```bash
+docker exec -it roommate_db psql -U roommate_user -d roommate_finder
+```
+
+| Command | Purpose |
+|---|---|
+| `\dt` | List all tables |
+| `SELECT id, email FROM users;` | See accounts |
+| `SELECT * FROM user_details;` | See saved details |
+| `SELECT * FROM swipes;` | See Likes (`t`) and Dislikes (`f`) |
+| `\q` | Exit |
+
+**Clearing test data** (permanently deletes accounts, details, swipes, matches and messages,
+but keeps the tables):
+
+```sql
+TRUNCATE TABLE users CASCADE;
+```
+
+**Old `users.txt` accounts:** accounts used to be saved in `roommate-finder/server/users.txt`.
+To copy them into the database once (passwords keep working): `npm run db:up`, then
+`npm run migrate --prefix roommate-finder`.
+
+---
+
+## API Reference
+
+The backend runs at `http://localhost:3001`. Routes marked 🔒 need the login token
+(`Authorization: Bearer <token>`), which sign up and log in return.
+
+| Method & route | Purpose |
+|---|---|
+| `POST /api/signup` | Create an account → `{ user, token }` |
+| `POST /api/login` | Log in → `{ user, token }` |
+| `POST /api/logout` 🔒 | End the session |
+| `GET /api/details/:userId` | Load a user's details |
+| `PUT /api/details/:userId` | Save a user's details |
+| `GET /api/candidates` 🔒 | People not yet liked or disliked, best match first |
+| `POST /api/swipes` 🔒 | Save a decision: `{ "targetId": "<user id>", "liked": true }` → `{ matched, matchId }` |
+| `GET /api/swipes` 🔒 | Everyone you've liked or disliked |
+| `DELETE /api/swipes/passed` 🔒 | Forget your Dislikes so those people show up again |
+| `GET /api/matches` 🔒 | Your matches, each with the latest message |
+| `GET /api/matches/:id/messages` 🔒 | Messages in a match (`?after=`, `?before=`, `?limit=`) |
+| `POST /api/matches/:id/messages` 🔒 | Send a message: `{ "body": "Hi!" }` |
+| `GET /api/health` | Checks the backend and database → `{ "status": "ok", "database": "ok" }` |
+
+Opening `http://localhost:3001/` shows `Cannot GET /`. That's normal: the backend only serves
+the API; the website is on port 5173.
+
+---
+
+## Troubleshooting
+
+| Problem | Likely cause | Fix |
+|---|---|---|
+| **"Failed to fetch"** when logging in | The backend isn't running | Check the `npm run dev` terminal for `[EXPRESS] Backend running`. Open http://localhost:3001/api/health to confirm. |
+| `Port 3001 is already in use` | An older copy of the app is still running | Press Ctrl + C in its terminal (or close old terminal tabs), then `npm run dev` again. Last resort on Mac: `kill $(lsof -t -i :3001 -i :5173)` |
+| `Port 5173 is in use, trying another one...` | Same as above | Harmless, the app opens on 5174 instead, but stopping the old copy keeps things tidy |
+| `Could not connect to PostgreSQL` | Docker Desktop is closed or the database isn't started | Open Docker Desktop, run `npm run db:up`, check `docker ps` |
+| `No .env file found` | Step 3 was skipped | `cp .env.example .env` |
+| `password authentication failed` | `.env` was changed after the database was created | Put the old values back, or `npm run db:reset` (deletes all data) |
+| `Cannot find module ...` / `concurrently: command not found` | Packages aren't installed | `npm install && npm install --prefix roommate-finder` |
+| Home says no one is left right away | No other users have saved details | `npm run seed` |
+| No **% Match** on cards | You haven't saved your own details | Fill in **My Details** |
+| Changes not showing | Wrong branch or unsaved files | `git status`, `git branch --show-current`, save your files |
+
+---
+
+## Working as a Team (Git)
+
+`main` always holds the working, combined app. Build new features on their own branch and merge
+them into `main` when they work.
+
+```bash
+git switch main
+git pull                          # start from the latest main
+git switch -c my-feature          # new branch for your work
+# ...make changes...
+git add -A
+git commit -m "Describe the change"
+git push -u origin my-feature     # then open a pull request on GitHub
+```
+
+After a teammate's changes are merged, `git switch main` and `git pull` to get them.
+Never commit `.env`.
 
 ---
 
