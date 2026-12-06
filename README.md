@@ -124,7 +124,7 @@ The settings must match your local PostgreSQL configuration.
 
 The application requires three services: PostgreSQL, Express, and React.
 
-### Terminal 1 — PostgreSQL Database
+### Terminal 1 — PostgreSQL Database ###
 
 **Directory:** `CPTS322_Project/`
 
@@ -146,7 +146,7 @@ roommate_db    Up (healthy)
 
 PostgreSQL runs in detached mode, so the terminal can be reused after startup.
 
-### Terminal 2 — Express Backend
+### Terminal 2 — Express Backend ###
 
 **Directory:** `CPTS322_Project/roommate-finder/`
 
@@ -163,7 +163,7 @@ Connected to PostgreSQL.
 
 Leave this terminal running.
 
-### Terminal 3 — React Frontend
+### Terminal 3 — React Frontend ###
 
 **Directory:** `CPTS322_Project/roommate-finder/`
 
