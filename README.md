@@ -451,7 +451,7 @@ The **Home** page shows one roommate at a time, with the best compatibility firs
 | **Like** (or the → key) | The card slides right and the Like is saved. |
 | **Dislike** (or the ← key) | The card slides left and the Dislike is saved. |
 | Both people Like each other | It's a match: Home offers **Send a message**, and the chat appears in **Messages** for both. |
-| Everyone has been seen | Home says *"You've seen everyone for now"*, with buttons to check for new people or see the people you passed on again. |
+| Everyone has been seen | Home says *"You've searched through all current users!"* with a count of your likes, passes and matches, plus buttons to check for new people or see the people you passed on again. |
 
 Every decision is stored in the `swipes` table (`db/matching.sql`), so people you've already
 seen don't come back after logging out. **Your picks**, under the card, lists everyone you've

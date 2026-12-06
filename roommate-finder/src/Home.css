@@ -218,6 +218,15 @@
   line-height: 1.6;
 }
 
+.home-empty .home-empty-summary {
+  color: #202321;
+  font-size: 15px;
+}
+
+.home-empty-summary strong {
+  color: #27643c;
+}
+
 .home-empty-actions {
   margin-top: 8px;
   display: flex;

@@ -220,6 +220,7 @@ function Home({ user, onOpenChat, onEditDetails, onSessionExpired }: HomeProps) 
   const current = queue?.[0];
   const liked = swipes.filter((pick) => pick.liked);
   const passed = swipes.filter((pick) => !pick.liked);
+  const matchCount = liked.filter((pick) => pick.matchId).length;
 
   return (
     <div className="home-page">
@@ -286,11 +287,21 @@ function Home({ user, onOpenChat, onEditDetails, onSessionExpired }: HomeProps) 
 
           {queue !== null && !current && (
             <div className="home-empty">
-              <span aria-hidden="true">🏠</span>
-              <h3>You've seen everyone for now</h3>
+              <span aria-hidden="true">🎉</span>
+              <h3>You've searched through all current users!</h3>
+              {swipes.length > 0 ? (
+                <p className="home-empty-summary">
+                  You liked <strong>{liked.length}</strong>, passed on{" "}
+                  <strong>{passed.length}</strong>, and matched with{" "}
+                  <strong>{matchCount}</strong>{" "}
+                  {matchCount === 1 ? "person" : "people"}.
+                </p>
+              ) : (
+                <p>No other users have set up their profile yet.</p>
+              )}
               <p>
-                There are no new roommates to show. Check back later as more
-                people join.
+                There are no new roommates to show right now. Check back later
+                as more people join.
               </p>
               <div className="home-empty-actions">
                 <button type="button" onClick={loadAll}>
