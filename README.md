@@ -69,7 +69,7 @@ between **Home**, **My Details** and **Messages**, and has a **Log out** button.
 
 ## First-Time Setup
 
-Do these steps once on a new computer. Every command runs in a terminal
+Every command runs in a terminal
 (on Mac: the Terminal app, or the terminal inside VS Code).
 
 ### Step 1 — Install the tools
