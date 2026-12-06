@@ -49,7 +49,10 @@ const PORT = 3001;
 const UNIQUE_VIOLATION = "23505"; // e.g. an email that is already registered
 const FOREIGN_KEY_VIOLATION = "23503"; // e.g. details for a user that doesn't exist
 
-app.use(cors({ origin: "http://localhost:5173" }));
+// Allow the React dev server on any localhost port. Vite moves to 5174, 5175...
+// when 5173 is busy, and a fixed origin would then make every request fail
+// in the browser with "Failed to fetch".
+app.use(cors({ origin: /^http:\/\/localhost:\d+$/ }));
 app.use(express.json({ limit: "16kb" }));
 
 // Database functions for sessions, matches and messages (see store.js).
@@ -363,7 +366,17 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, (error) => {
+  // Express 5 passes startup errors here instead of throwing them.
+  if (error) {
+    console.error(
+      error.code === "EADDRINUSE"
+        ? `Port ${PORT} is already in use. Another copy of the server is probably ` +
+            `still running; stop it (Ctrl+C in its terminal) and try again.`
+        : `Could not start the server: ${error.message}`
+    );
+    process.exit(1);
+  }
   console.log(`Backend running at http://localhost:${PORT}`);
   checkDatabaseConnection().then(ensureMessagingTables);
 });

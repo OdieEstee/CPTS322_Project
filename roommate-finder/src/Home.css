@@ -37,7 +37,7 @@
   width: 100%;
   max-width: 1100px;
   margin: 0 auto;
-  padding: 40px 24px 120px;
+  padding: 40px 24px;
   box-sizing: border-box;
 
   flex: 1;
@@ -93,59 +93,6 @@
   text-align: center;
 }
 
-/* Bottom navigation */
-.home-bottom-nav {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 14px 24px;
-
-  background: white;
-  border-top: 1px solid #e6e9e3;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
-
-  position: sticky;
-  bottom: 0;
-  z-index: 10;
-}
-
-/* Navigation buttons */
-.home-bottom-nav button {
-  padding: 12px 22px;
-  background: transparent;
-  color: #6c746d;
-
-  border: none;
-  border-radius: 10px;
-
-  font-size: 14px;
-  font-weight: 600;
-
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-/* Navigation button hover */
-.home-bottom-nav button:hover {
-  background: #dff3df;
-  color: #27643c;
-}
-
-/* Active navigation button - add this class when needed */
-.home-bottom-nav button.active {
-  background: #dff3df;
-  color: #27643c;
-}
-
-/* Keyboard navigation accessibility */
-.home-bottom-nav button:focus-visible {
-  outline: 3px solid #47875a;
-  outline-offset: 3px;
-}
-
 /* Mobile layout */
 @media (max-width: 600px) {
   .home-header {
@@ -157,21 +104,10 @@
   }
 
   .home-main {
-    padding: 28px 16px 100px;
+    padding: 28px 16px;
   }
 
   .home-main h2 {
     font-size: 24px;
-  }
-
-  .home-bottom-nav {
-    gap: 4px;
-    padding: 12px 8px;
-  }
-
-  .home-bottom-nav button {
-    flex: 1;
-    padding: 12px 6px;
-    font-size: 12px;
   }
 }

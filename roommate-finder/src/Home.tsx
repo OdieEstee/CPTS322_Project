@@ -54,14 +54,6 @@ function Home() {
           />
         </section>
       </main>
-
-      {/* Bottom navigation */}
-      <nav className="home-bottom-nav" aria-label="Main navigation">
-        <button type="button" className="active">Home</button>
-        <button type="button" disabled>Chat</button>
-        <button type="button" disabled>Profile</button>
-        <button type="button" disabled>Settings</button>
-      </nav>
     </div>
   );
 }
