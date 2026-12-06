@@ -13,6 +13,7 @@
  * Messaging between matched users lives in its own files:
  *   auth.js       POST /api/logout and the requireAuth() check
  *   messaging.js  GET/POST /api/matches/... (inbox and messages)
+ *   matching.js   /api/candidates and /api/swipes (Like / Dislike)
  *   store.js      the database queries for sessions, matches and messages
  *
  * All data is stored in PostgreSQL (it used to be in users.txt).
@@ -36,10 +37,16 @@
 import express from "express";
 import cors from "cors";
 import bcrypt from "bcryptjs";
-import { pool, checkDatabaseConnection, ensureMessagingTables } from "./db.js";
+import {
+  pool,
+  checkDatabaseConnection,
+  ensureMessagingTables,
+  ensureMatchingTables
+} from "./db.js";
 import { createPgStore } from "./store.js";
 import { createAuthRouter } from "./auth.js";
 import { createMessagingRouter } from "./messaging.js";
+import { createMatchingRouter } from "./matching.js";
 
 const app = express();
 const PORT = 3001;
@@ -341,11 +348,13 @@ app.put("/api/details/:userId", async (req, res) => {
 
 
 /* ---------------------------------------------------------------
- * Logout + messaging endpoints (see auth.js and messaging.js)
+ * Logout, messaging and matching endpoints
+ * (see auth.js, messaging.js and matching.js)
  * ------------------------------------------------------------- */
 
 app.use(createAuthRouter(store));
 app.use(createMessagingRouter(store));
+app.use(createMatchingRouter(store));
 
 
 /* ---------------------------------------------------------------
@@ -378,5 +387,7 @@ app.listen(PORT, (error) => {
     process.exit(1);
   }
   console.log(`Backend running at http://localhost:${PORT}`);
-  checkDatabaseConnection().then(ensureMessagingTables);
+  checkDatabaseConnection()
+    .then(ensureMessagingTables)
+    .then(ensureMatchingTables);
 });

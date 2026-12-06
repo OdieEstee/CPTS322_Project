@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "match": "node server/match-users.js",
-    "test": "node --test server/tests/messaging.test.js",
+    "seed": "node server/seed-demo-users.js",
+    "test": "node --test server/tests/messaging.test.js server/tests/matching.test.js",
     "test:e2e": "node --test server/tests/messaging.e2e.test.js"
   },
   "dependencies": {

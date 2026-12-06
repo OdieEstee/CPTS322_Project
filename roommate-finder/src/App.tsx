@@ -7,6 +7,7 @@
  *
  * Once logged in, a top bar switches between Home, My Details and Messages.
  * Returning users who already saved their details go straight to Home.
+ * A match on Home can open its chat directly in Messages.
  */
 
 import { useCallback, useState } from "react";
@@ -39,11 +40,27 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // The conversation Messages should open, e.g. right after a new match.
+  const [chatMatchId, setChatMatchId] = useState<string | undefined>(undefined);
+
   // Used on logout or when the server says the token expired: back to Login.
   const endSession = useCallback(() => {
     setUser(null);
     setPage("home");
+    setChatMatchId(undefined);
   }, []);
+
+  // Opens Messages on one conversation (used by the match banner on Home).
+  function openChat(matchId: string) {
+    setChatMatchId(matchId);
+    setPage("messages");
+  }
+
+  // Switching tabs with the top bar opens Messages on its default conversation.
+  function goTo(id: Page) {
+    setChatMatchId(undefined);
+    setPage(id);
+  }
 
   async function logOut() {
     if (user) {
@@ -113,7 +130,7 @@ function App() {
             type="button"
             className={page === id ? "active" : ""}
             aria-current={page === id ? "page" : undefined}
-            onClick={() => setPage(id)}
+            onClick={() => goTo(id)}
           >
             {label}
           </button>
@@ -124,9 +141,23 @@ function App() {
         </button>
       </nav>
 
-      {page === "home" && <Home />}
+      {page === "home" && (
+        <Home
+          user={user}
+          onOpenChat={openChat}
+          onEditDetails={() => goTo("details")}
+          onSessionExpired={endSession}
+        />
+      )}
       {page === "details" && <Details userId={user.id} onSaved={handleDetailsSaved} />}
-      {page === "messages" && <Messages user={user} onSessionExpired={endSession} />}
+      {page === "messages" && (
+        <Messages
+          key={chatMatchId ?? "inbox"}
+          user={user}
+          initialMatchId={chatMatchId}
+          onSessionExpired={endSession}
+        />
+      )}
     </>
   );
 }

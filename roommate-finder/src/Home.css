@@ -93,6 +93,201 @@
   text-align: center;
 }
 
+/* Shared buttons in the notices and empty state */
+.home-notice button,
+.home-match-actions button,
+.home-empty-actions button,
+.home-picks button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 9px;
+  background: #27643c;
+  color: white;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.home-notice button:hover,
+.home-match-actions button:hover,
+.home-empty-actions button:hover {
+  background: #1e5030;
+}
+
+.home-match-actions button.secondary,
+.home-empty-actions button.secondary {
+  background: #f0f2ef;
+  color: #3d453f;
+}
+
+.home-match-actions button.secondary:hover,
+.home-empty-actions button.secondary:hover {
+  background: #e1e5df;
+}
+
+/* "Add your details" notice */
+.home-notice {
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
+  margin-bottom: 20px;
+  padding: 14px 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+
+  background: #fff8e6;
+  border: 1px solid #f1e2b6;
+  border-radius: 12px;
+  color: #5c4b1d;
+  font-size: 14px;
+}
+
+/* "It's a match!" banner */
+.home-match-banner {
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
+  margin-bottom: 20px;
+  padding: 18px 20px;
+
+  background: #dff3df;
+  border: 1px solid #bfe3c4;
+  border-radius: 14px;
+  color: #1f4d2f;
+  font-size: 15px;
+  text-align: center;
+}
+
+.home-match-actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.home-error {
+  margin: 0 0 16px;
+  color: #b3261e;
+  font-size: 14px;
+}
+
+/* Small line under the card */
+.home-hint {
+  margin: 0;
+  color: #6c746d;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Shown when there's no one left to see */
+.home-empty {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 40px 28px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+
+  background: white;
+  border: 1px solid #e6e9e3;
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgb(30 50 30 / 7%);
+  text-align: center;
+}
+
+.home-empty > span {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.home-empty h3 {
+  margin: 0;
+  color: #27643c;
+  font-size: 20px;
+}
+
+.home-empty p {
+  margin: 0;
+  color: #6c746d;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.home-empty-actions {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* "Your picks": Liked and Passed lists */
+.home-picks {
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
+  margin-top: 32px;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.home-picks > div {
+  padding: 16px 18px;
+  background: white;
+  border: 1px solid #e6e9e3;
+  border-radius: 14px;
+}
+
+.home-picks h3 {
+  margin: 0 0 10px;
+  color: #27643c;
+  font-size: 15px;
+}
+
+.home-picks ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-picks li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  color: #202321;
+}
+
+.home-picks li button {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.home-pick-status,
+.home-pick-empty {
+  color: #8a918b;
+  font-size: 12px;
+}
+
+.home-notice button:focus-visible,
+.home-match-actions button:focus-visible,
+.home-empty-actions button:focus-visible,
+.home-picks button:focus-visible {
+  outline: 3px solid #47875a;
+  outline-offset: 3px;
+}
+
 /* Mobile layout */
 @media (max-width: 600px) {
   .home-header {
@@ -109,5 +304,14 @@
 
   .home-main h2 {
     font-size: 24px;
+  }
+
+  .home-picks {
+    grid-template-columns: 1fr;
+  }
+
+  .home-notice {
+    flex-direction: column;
+    text-align: center;
   }
 }

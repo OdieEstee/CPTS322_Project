@@ -58,3 +58,33 @@ export interface Match {
   otherUser: { id: string; name: string };
   lastMessage: ChatMessage | null;
 }
+
+/* Shapes returned by the matching API (server/matching.js). */
+
+// A person shown on a match card. Values match the Details form
+// (e.g. cleanliness "very-clean", bedtime "23:00" or "").
+export interface Candidate {
+  id: string;
+  name: string;
+  age: string;
+  hobbies: string;
+  bedtime: string;
+  cleanliness: string;
+  pets: string;
+  compatibility: number | null;
+}
+
+// One Like or Dislike the user has made.
+export interface Swipe {
+  userId: string;
+  name: string;
+  liked: boolean;
+  matchId: string | null;
+  createdAt: string;
+}
+
+export interface SwipeResult {
+  matched: boolean;
+  matchId: string | null;
+  name: string;
+}

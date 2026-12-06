@@ -9,6 +9,7 @@
     "db:reset": "docker compose down -v && docker compose up -d",
     "dev": "concurrently -k -n REACT,EXPRESS \"npm run dev --prefix roommate-finder\" \"npm run server --prefix roommate-finder\"",
     "match": "npm run match --prefix roommate-finder --",
+    "seed": "npm run seed --prefix roommate-finder --",
     "test": "npm test --prefix roommate-finder",
     "test:e2e": "npm run test:e2e --prefix roommate-finder"
   },

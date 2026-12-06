@@ -23,6 +23,10 @@ For developers who have already installed the dependencies and configured the da
 
 > **Note:** PostgreSQL runs in the background. Only the Express and React terminals need to remain active.
 
+**Shortcut:** from `CPTS322_Project`, `npm run db:up` starts the database and `npm run dev` starts both Express and React in one terminal.
+
+**First time?** Run `npm run seed` to add 8 demo roommates, so the Home page has people to Like and Dislike (see [9. Matching](#9-matching-like--dislike)).
+
 | Application | URL |
 |---|---|
 | Roommate Finder | http://localhost:5173/ |
@@ -208,13 +212,22 @@ A successful backend health check returns:
 CPTS322_Project/
 │
 ├── db/
-│   └── init.sql
+│   ├── init.sql
+│   ├── matching.sql
+│   └── messaging.sql
 │
 ├── roommate-finder/
 │   │
 │   ├── server/
 │   │   ├── server.js
-│   │   └── db.js
+│   │   ├── db.js
+│   │   ├── auth.js
+│   │   ├── matching.js
+│   │   ├── compatibility.js
+│   │   ├── messaging.js
+│   │   ├── store.js
+│   │   ├── seed-demo-users.js
+│   │   └── tests/
 │   │
 │   ├── src/
 │   │   ├── App.tsx
@@ -225,7 +238,11 @@ CPTS322_Project/
 │   │   ├── Home.tsx
 │   │   ├── Home.css
 │   │   ├── MatchCard.tsx
-│   │   └── MatchCard.css
+│   │   ├── MatchCard.css
+│   │   ├── Messages.tsx
+│   │   ├── Messages.css
+│   │   ├── AppNav.css
+│   │   └── api.ts
 │   │
 │   ├── package.json
 │   └── vite.config.ts
@@ -242,14 +259,22 @@ CPTS322_Project/
 
 | File | Description |
 |---|---|
-| `App.tsx` | Controls navigation between Login, Details, and Home |
+| `App.tsx` | Controls the flow (Login → Details → Home) and the top bar (Home, My Details, Messages) |
 | `Login.tsx` | Handles user authentication |
 | `Details.tsx` | Collects and saves roommate preferences |
-| `Home.tsx` | Displays the homepage and MatchCard |
-| `MatchCard.tsx` | Displays roommate information and Like/Dislike buttons |
+| `Home.tsx` | Shows one roommate at a time, saves Likes/Dislikes, lists your picks |
+| `MatchCard.tsx` | Displays roommate information and Like/Dislike buttons, with the swipe animation |
+| `Messages.tsx` | Chat between matched users |
+| `api.ts` | Sends requests to the backend with the login token |
 | `server.js` | Express API endpoints |
 | `db.js` | PostgreSQL connection |
-| `db/init.sql` | Database table definitions |
+| `matching.js` | Like/Dislike API: `/api/candidates`, `/api/swipes` |
+| `compatibility.js` | Calculates the "% Match" score |
+| `messaging.js` / `auth.js` | Messaging API and login tokens |
+| `store.js` | Database queries for sessions, swipes, matches and messages |
+| `db/init.sql` | Tables for accounts and details |
+| `db/matching.sql` | The `swipes` table (Likes and Dislikes) |
+| `db/messaging.sql` | Tables for login sessions, matches and messages |
 | `docker-compose.yml` | PostgreSQL container configuration |
 
 ---
@@ -266,6 +291,10 @@ The database stores information in a persistent Docker volume, allowing records 
 |---|---|
 | `users` | User IDs, emails, hashed passwords, creation dates |
 | `user_details` | Names, ages, hobbies, bedtime, cleanliness, pet preferences |
+| `swipes` | Every Like and Dislike: who decided, about whom, and which way |
+| `matches` | Pairs of users who liked each other |
+| `messages` | Chat messages inside a match |
+| `sessions` | Login tokens (stored as hashes) |
 
 ### Access PostgreSQL
 
@@ -291,7 +320,7 @@ docker exec -it roommate_db psql -U roommate_user -d roommate_finder
 To delete existing users and their saved roommate details while preserving the table structure:
 
 ```sql
-TRUNCATE TABLE user_details, users CASCADE;
+TRUNCATE TABLE users CASCADE;
 ```
 
 To completely reset the Compose-managed database volume:
@@ -369,9 +398,6 @@ The response should contain:
 
 The actual response may include additional fields.
 
----
-
-**Roommate Finder — CptS 322 | Washington State University**
 
 ## 8. Messaging
 
@@ -380,7 +406,8 @@ Matched users can send each other text messages from the **Messages** tab.
 The tables (`sessions`, `matches`, `messages`) are in `db/messaging.sql`. The server
 creates them automatically when it starts, so existing databases don't need a reset.
 
-The matching feature isn't built yet, so make a test match by hand:
+Matches are made on the Home page when two people Like each other (see section 9).
+To make a test match by hand instead:
 
 1. With `npm run dev` running, sign up two accounts in the app (for example in a normal
    window and a private window).
@@ -392,16 +419,15 @@ The matching feature isn't built yet, so make a test match by hand:
 
 Add `--unmatch` to the end of step 2 to delete the match and its messages.
 
-**For the matching feature:** when two users match, call
-`store.createMatch(userIdA, userIdB)` (in `roommate-finder/server/store.js`). That's all
-messaging needs; the conversation appears in both users' Messages tab. To open a chat
-from a match card, render `<Messages user={user} initialMatchId={matchId} ... />`.
+Behind the scenes, a match is created by `store.createMatch(userIdA, userIdB)`
+(in `roommate-finder/server/store.js`); the conversation then appears in both
+users' Messages tab.
 
 **Tests:**
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | Messaging rules (login required, only the two matched users can read/send, input checks). No database needed. |
+| `npm test` | Messaging and matching rules (login required, only matched users can chat, mutual Likes make a match, input checks). No database needed. |
 | `npm run test:e2e` | A full conversation through the real server and database. Run `npm run db:up` and `npm run dev` first. It deletes the accounts it creates. |
 
 ### Moving old accounts out of `users.txt`
@@ -415,3 +441,54 @@ npm run migrate --prefix roommate-finder
 ```
 
 After that, `users.txt` isn't used anymore and can be deleted.
+
+## 9. Matching (Like / Dislike)
+
+The **Home** page shows one roommate at a time, with the best compatibility first.
+
+| Action | What happens |
+| --- | --- |
+| **Like** (or the → key) | The card slides right and the Like is saved. |
+| **Dislike** (or the ← key) | The card slides left and the Dislike is saved. |
+| Both people Like each other | It's a match: Home offers **Send a message**, and the chat appears in **Messages** for both. |
+| Everyone has been seen | Home says *"You've seen everyone for now"*, with buttons to check for new people or see the people you passed on again. |
+
+Every decision is stored in the `swipes` table (`db/matching.sql`), so people you've already
+seen don't come back after logging out. **Your picks**, under the card, lists everyone you've
+liked and passed on.
+
+Only accounts that have saved their details are shown. The **% Match** score compares
+cleanliness, bedtime, pets and shared hobbies (`roommate-finder/server/compatibility.js`);
+it appears once you've saved your own details.
+
+### Demo roommates
+
+```bash
+npm run seed
+```
+
+adds 8 demo roommates (Alex, Jordan, Sam, ...). Each can log in with `<name>@demo.roommate`
+and the password `demo-password`, for example `alex@demo.roommate`. Running it again is harmless.
+
+To test matching and messaging in one step, make every demo roommate Like you first:
+
+```bash
+npm run seed -- --like-me you@example.com
+```
+
+Then any demo roommate you Like on the Home page becomes an instant match.
+
+### API
+
+All routes need the login token (`Authorization: Bearer <token>`).
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/candidates` | People not yet liked or disliked, best match first |
+| `POST /api/swipes` | Save a decision: `{ "targetId": "<user id>", "liked": true }`; answers `{ matched, matchId }` |
+| `GET /api/swipes` | Everyone you've liked or disliked |
+| `DELETE /api/swipes/passed` | Forget your Dislikes so those people show up again |
+
+---
+
+**Roommate Finder — CptS 322 | Washington State University**

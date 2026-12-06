@@ -7,13 +7,16 @@
  * Nothing in the real app uses this file.
  *
  * addUser() exists only here: in the real app, users come from /api/signup.
+ * Pass details (name, age, hobbies, bedtime, cleanliness, pets) to give the
+ * user a saved profile, so they show up as a match card.
  */
 
 import crypto from "node:crypto";
-import { newToken, hashToken, MAX_PAGE_SIZE } from "./store.js";
+import { newToken, hashToken, MAX_PAGE_SIZE, MAX_CANDIDATES } from "./store.js";
 
 export function createMemoryStore() {
-  const users = new Map(); // id -> { id, email, name }
+  const users = new Map(); // id -> { id, email, name, details }
+  const swipes = new Map(); // "swiperId:targetId" -> { liked, createdAt }
   const sessions = new Map(); // token hash -> user id
   const matches = []; // { id, userA, userB, createdAt }
   const messages = []; // { id, matchId, senderId, body, createdAt }
@@ -28,9 +31,12 @@ export function createMemoryStore() {
   });
 
   return {
-    addUser({ email, name = null }) {
+    addUser({ email, name = null, details = null }) {
       const id = crypto.randomUUID();
-      users.set(id, { id, email, name });
+      const profile = details
+        ? { id, hobbies: "", bedtime: "", ...details, name: details.name ?? name }
+        : null;
+      users.set(id, { id, email, name: profile?.name ?? name, details: profile });
       return id;
     },
 
@@ -121,6 +127,60 @@ export function createMemoryStore() {
       };
       messages.push(message);
       return publicMessage(message);
+    },
+
+    async getDetails(userId) {
+      const details = users.get(userId)?.details;
+      return details ? { ...details } : null;
+    },
+
+    async listCandidates(userId, limit = MAX_CANDIDATES) {
+      return [...users.values()]
+        .filter(
+          (user) =>
+            user.id !== userId && user.details && !swipes.has(`${userId}:${user.id}`)
+        )
+        .slice(0, limit)
+        .map((user) => ({ ...user.details }));
+    },
+
+    async recordSwipe(swiperId, targetId, liked) {
+      swipes.set(`${swiperId}:${targetId}`, { liked, createdAt: new Date().toISOString() });
+      if (!liked || !swipes.get(`${targetId}:${swiperId}`)?.liked) {
+        return { matched: false, matchId: null };
+      }
+      const match = await this.createMatch(swiperId, targetId);
+      return { matched: true, matchId: match.id };
+    },
+
+    async listSwipes(userId) {
+      const result = [];
+      for (const [key, swipe] of swipes) {
+        const [swiperId, targetId] = key.split(":");
+        if (swiperId !== userId) continue;
+        const [userA, userB] = [swiperId, targetId].sort();
+        const match = matches.find((m) => m.userA === userA && m.userB === userB);
+        const target = users.get(targetId);
+        result.push({
+          userId: targetId,
+          name: target.name ?? target.email,
+          liked: swipe.liked,
+          matchId: match?.id ?? null,
+          createdAt: swipe.createdAt
+        });
+      }
+      return result.reverse();
+    },
+
+    async clearPasses(userId) {
+      let cleared = 0;
+      for (const [key, swipe] of swipes) {
+        if (key.startsWith(`${userId}:`) && !swipe.liked) {
+          swipes.delete(key);
+          cleared++;
+        }
+      }
+      return cleared;
     },
 
     async userIdByEmail(email) {

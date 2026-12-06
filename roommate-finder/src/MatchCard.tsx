@@ -10,12 +10,15 @@ export interface RoommateProfile {
   bedtime: string;
   cleanliness: string;
   pets: string;
-  compatibility?: number;
+  compatibility?: number | null;
 }
 
-// Defines what Home.tsx will eventually pass to MatchCard.
+// Defines what Home.tsx passes to MatchCard.
 interface MatchCardProps {
   profile: RoommateProfile;
+
+  // Set while the card slides away: "right" after Like, "left" after Dislike.
+  leaving?: "left" | "right" | null;
 
   // Functions called when the user selects Like or Dislike.
   onLike: (id: string) => void;
@@ -23,9 +26,11 @@ interface MatchCardProps {
 }
 
 // MatchCard is a reusable React component.
-function MatchCard({ profile, onLike, onDislike }: MatchCardProps) {
+function MatchCard({ profile, leaving = null, onLike, onDislike }: MatchCardProps) {
+  const className = leaving ? `match-card leaving-${leaving}` : "match-card";
+
   return (
-    <article className="match-card">
+    <article className={className} aria-label={`${profile.name}, ${profile.age}`}>
 
       {/* Profile image placeholder */}
       <div className="match-card-image">
@@ -42,7 +47,7 @@ function MatchCard({ profile, onLike, onDislike }: MatchCardProps) {
           <h2>{profile.name}, {profile.age}</h2>
 
           {/* Only display compatibility if a score exists. */}
-          {profile.compatibility !== undefined && (
+          {profile.compatibility !== undefined && profile.compatibility !== null && (
             <span className="match-card-compatibility">
               {profile.compatibility}% Match
             </span>
@@ -73,6 +78,7 @@ function MatchCard({ profile, onLike, onDislike }: MatchCardProps) {
           <button
             type="button"
             className="dislike-button"
+            disabled={leaving !== null}
             onClick={() => onDislike(profile.id)}
           >
             <span aria-hidden="true">👎</span>
@@ -82,6 +88,7 @@ function MatchCard({ profile, onLike, onDislike }: MatchCardProps) {
           <button
             type="button"
             className="like-button"
+            disabled={leaving !== null}
             onClick={() => onLike(profile.id)}
           >
             <span aria-hidden="true">❤️</span>

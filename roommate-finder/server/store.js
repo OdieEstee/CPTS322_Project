@@ -11,7 +11,8 @@
  *   2. Tests can swap in memory-store.js (same functions, no database),
  *      so the route logic can be tested without Docker running.
  *
- * The tables are defined in db/messaging.sql.
+ * The tables are defined in db/messaging.sql (sessions, matches, messages)
+ * and db/matching.sql (swipes: every Like and Dislike).
  *
  * As in server.js, every query passes input as a parameter ($1, $2, ...)
  * so user input is never glued into the SQL text.
@@ -42,6 +43,32 @@ function toMessage(row) {
     senderId: row.sender_id,
     body: row.body,
     createdAt: new Date(row.created_at).toISOString()
+  };
+}
+
+// How many not-yet-seen people one request returns at most.
+export const MAX_CANDIDATES = 200;
+
+// The user_details columns a match card needs, turned into the same strings
+// the Details form uses (age "21", bedtime "23:00" or "").
+const PROFILE_COLUMNS = `
+  d.user_id,
+  d.name,
+  d.age::text                   AS age,
+  d.hobbies,
+  to_char(d.bedtime, 'HH24:MI') AS bedtime,
+  d.cleanliness,
+  d.pets`;
+
+function toProfile(row) {
+  return {
+    id: row.user_id,
+    name: row.name,
+    age: row.age,
+    hobbies: row.hobbies ?? "",
+    bedtime: row.bedtime ?? "",
+    cleanliness: row.cleanliness,
+    pets: row.pets
   };
 }
 
@@ -221,6 +248,100 @@ export function createPgStore(pool) {
         [matchId, senderId, body]
       );
       return toMessage(result.rows[0]);
+    },
+
+    /* ------------------------------- swipes ------------------------------- */
+    // Likes and Dislikes from the Home page (table: swipes, db/matching.sql).
+
+    // One user's saved roommate details, or null if they haven't saved any.
+    async getDetails(userId) {
+      const result = await pool.query(
+        `SELECT ${PROFILE_COLUMNS}
+         FROM user_details d
+         WHERE d.user_id = $1`,
+        [userId]
+      );
+      return result.rows[0] ? toProfile(result.rows[0]) : null;
+    },
+
+    // People this user hasn't liked or disliked yet: everyone else who has
+    // saved their details. (Accounts without details have nothing to show.)
+    async listCandidates(userId, limit = MAX_CANDIDATES) {
+      const result = await pool.query(
+        `SELECT ${PROFILE_COLUMNS}
+         FROM user_details d
+         WHERE d.user_id <> $1
+           AND NOT EXISTS (
+             SELECT 1 FROM swipes s
+             WHERE s.swiper_id = $1 AND s.target_id = d.user_id
+           )
+         ORDER BY d.updated_at DESC
+         LIMIT $2`,
+        [userId, limit]
+      );
+      return result.rows.map(toProfile);
+    },
+
+    // Saves a Like (liked = true) or Dislike. If both people have now liked
+    // each other, makes them a match and returns { matched: true, matchId }.
+    async recordSwipe(swiperId, targetId, liked) {
+      await pool.query(
+        `INSERT INTO swipes (swiper_id, target_id, liked)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (swiper_id, target_id)
+           DO UPDATE SET liked = EXCLUDED.liked, created_at = NOW()`,
+        [swiperId, targetId, liked]
+      );
+
+      if (!liked) return { matched: false, matchId: null };
+
+      const likedBack = await pool.query(
+        `SELECT 1 FROM swipes
+         WHERE swiper_id = $1 AND target_id = $2 AND liked`,
+        [targetId, swiperId]
+      );
+      if (likedBack.rows.length === 0) return { matched: false, matchId: null };
+
+      const match = await this.createMatch(swiperId, targetId);
+      return { matched: true, matchId: match.id };
+    },
+
+    // Everyone this user has liked or disliked, newest first, with the
+    // match ID when the like was returned.
+    async listSwipes(userId) {
+      const result = await pool.query(
+        `SELECT s.target_id,
+                s.liked,
+                s.created_at,
+                COALESCE(d.name, u.email) AS name,
+                m.id                      AS match_id
+         FROM swipes s
+         JOIN users u ON u.id = s.target_id
+         LEFT JOIN user_details d ON d.user_id = s.target_id
+         LEFT JOIN matches m
+           ON m.user_a = LEAST(s.swiper_id, s.target_id)
+          AND m.user_b = GREATEST(s.swiper_id, s.target_id)
+         WHERE s.swiper_id = $1
+         ORDER BY s.created_at DESC`,
+        [userId]
+      );
+      return result.rows.map((row) => ({
+        userId: row.target_id,
+        name: row.name,
+        liked: row.liked,
+        matchId: row.match_id ?? null,
+        createdAt: new Date(row.created_at).toISOString()
+      }));
+    },
+
+    // Forgets this user's Dislikes so those people show up again.
+    // Likes are kept, since they may already be matches.
+    async clearPasses(userId) {
+      const result = await pool.query(
+        "DELETE FROM swipes WHERE swiper_id = $1 AND NOT liked",
+        [userId]
+      );
+      return result.rowCount;
     },
 
     /* -------------------------------- users -------------------------------- */

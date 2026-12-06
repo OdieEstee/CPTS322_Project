@@ -19,6 +19,33 @@
   box-shadow: 0 12px 40px rgb(30 50 30 / 7%);
 }
 
+/* Swipe animation: Like slides the card right, Dislike slides it left.
+   Home.tsx waits for this to finish (SWIPE_MS) before showing the next card. */
+.match-card {
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+.match-card.leaving-right {
+  transform: translateX(140%) rotate(14deg);
+  opacity: 0;
+}
+
+.match-card.leaving-left {
+  transform: translateX(-140%) rotate(-14deg);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-card {
+    transition: opacity 0.2s ease;
+  }
+
+  .match-card.leaving-right,
+  .match-card.leaving-left {
+    transform: none;
+  }
+}
+
 /* Profile image section */
 .match-card-image {
   width: 100%;
@@ -153,6 +180,11 @@
 .match-card-actions .like-button:hover {
   background: #1e5030;
   transform: translateY(-2px);
+}
+
+.match-card-actions button:disabled {
+  cursor: default;
+  transform: none;
 }
 
 /* Keyboard focus visibility */

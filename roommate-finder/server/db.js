@@ -86,3 +86,18 @@ export async function ensureMessagingTables() {
     console.error(`Could not set up the messaging tables: ${error.message}`);
   }
 }
+
+/*
+ * Creates the swipes table (Likes and Dislikes) if it doesn't exist yet, by
+ * running db/matching.sql. Same idea as ensureMessagingTables() above.
+ */
+const MATCHING_SQL = path.join(__dirname, "..", "..", "db", "matching.sql");
+
+export async function ensureMatchingTables() {
+  try {
+    await pool.query(await fs.readFile(MATCHING_SQL, "utf8"));
+    console.log("Matching tables are ready.");
+  } catch (error) {
+    console.error(`Could not set up the matching tables: ${error.message}`);
+  }
+}
