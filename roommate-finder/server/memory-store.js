@@ -3,19 +3,20 @@
  *
  * It has the same functions as createPgStore() in store.js, but keeps
  * everything in plain JavaScript arrays and maps instead of PostgreSQL.
- * That lets the tests check the messaging routes without Docker running.
+ * That lets the tests check the routes without Docker running.
  * Nothing in the real app uses this file.
  *
- * addUser() exists only here: in the real app, users come from /api/signup.
- * Pass details (name, age, hobbies, bedtime, cleanliness, pets) to give the
- * user a saved profile, so they show up as a match card.
+ * addUser() exists only here, as a shortcut for tests: in the real app,
+ * users come from /api/signup. Pass details (name, age, hobbies, bedtime,
+ * cleanliness, pets) to give the user a saved profile, so they show up as a
+ * match card.
  */
 
 import crypto from "node:crypto";
 import { newToken, hashToken, MAX_PAGE_SIZE, MAX_CANDIDATES } from "./store.js";
 
 export function createMemoryStore() {
-  const users = new Map(); // id -> { id, email, name, details }
+  const users = new Map(); // id -> { id, email, passwordHash, name, details }
   const swipes = new Map(); // "swiperId:targetId" -> { liked, createdAt }
   const sessions = new Map(); // token hash -> user id
   const matches = []; // { id, userA, userB, createdAt }
@@ -34,10 +35,24 @@ export function createMemoryStore() {
     addUser({ email, name = null, details = null }) {
       const id = crypto.randomUUID();
       const profile = details
-        ? { id, hobbies: "", bedtime: "", ...details, name: details.name ?? name }
+        ? { id, hobbies: "", bedtime: "", hasPet: false, ...details, name: details.name ?? name }
         : null;
       users.set(id, { id, email, name: profile?.name ?? name, details: profile });
       return id;
+    },
+
+    async createUser(email, passwordHash) {
+      if ([...users.values()].some((user) => user.email === email)) {
+        throw Object.assign(new Error("duplicate email"), { code: "23505" });
+      }
+      const id = crypto.randomUUID();
+      users.set(id, { id, email, passwordHash, name: null, details: null });
+      return { id, email };
+    },
+
+    async userForLogin(email) {
+      const user = [...users.values()].find((u) => u.email === email);
+      return user?.passwordHash ? { id: user.id, email, passwordHash: user.passwordHash } : null;
     },
 
     async createSession(userId) {
@@ -132,6 +147,12 @@ export function createMemoryStore() {
     async getDetails(userId) {
       const details = users.get(userId)?.details;
       return details ? { ...details } : null;
+    },
+
+    async saveDetails(userId, details) {
+      const user = users.get(userId);
+      user.details = { id: userId, ...details, name: details.name.trim() };
+      user.name = user.details.name;
     },
 
     async listCandidates(userId, limit = MAX_CANDIDATES) {

@@ -1,21 +1,16 @@
 /*
- * store.js — database queries for login sessions, matches and messages
+ * store.js — every database query the server makes
  *
- * Every function the messaging feature needs from PostgreSQL lives here, in
- * one object made by createPgStore(pool). The routes in messaging.js only
- * call these functions and never write SQL themselves. That has two benefits:
+ * createPgStore(pool) returns one object with a function for each thing the
+ * routes need (accounts, sessions, details, swipes, matches, messages). The
+ * route files only call these functions and never write SQL themselves, so
+ * the tests can swap in memory-store.js (same functions, no database).
  *
- *   1. The future "check for matches" feature only needs one call:
- *          await store.createMatch(userIdA, userIdB);
- *      and the two users can message each other right away.
- *   2. Tests can swap in memory-store.js (same functions, no database),
- *      so the route logic can be tested without Docker running.
+ * Tables: db/init.sql (users, user_details), db/messaging.sql (sessions,
+ * matches, messages) and db/matching.sql (swipes).
  *
- * The tables are defined in db/messaging.sql (sessions, matches, messages)
- * and db/matching.sql (swipes: every Like and Dislike).
- *
- * As in server.js, every query passes input as a parameter ($1, $2, ...)
- * so user input is never glued into the SQL text.
+ * Every query passes input as a parameter ($1, $2, ...), so user input is
+ * never glued into the SQL text. That prevents SQL injection; keep doing it.
  */
 
 import crypto from "node:crypto";
@@ -25,6 +20,9 @@ export const SESSION_DAYS = 7;
 
 // How many messages one request returns at most.
 export const MAX_PAGE_SIZE = 100;
+
+// How many not-yet-seen people one request returns at most.
+export const MAX_CANDIDATES = 200;
 
 // A new random login token: 32 random bytes, written as URL-safe text.
 export function newToken() {
@@ -46,9 +44,6 @@ function toMessage(row) {
   };
 }
 
-// How many not-yet-seen people one request returns at most.
-export const MAX_CANDIDATES = 200;
-
 // The user_details columns a match card needs, turned into the same strings
 // the Details form uses (age "21", bedtime "23:00" or "").
 const PROFILE_COLUMNS = `
@@ -58,7 +53,8 @@ const PROFILE_COLUMNS = `
   d.hobbies,
   to_char(d.bedtime, 'HH24:MI') AS bedtime,
   d.cleanliness,
-  d.pets`;
+  d.pets,
+  d.has_pet`;
 
 function toProfile(row) {
   return {
@@ -68,12 +64,38 @@ function toProfile(row) {
     hobbies: row.hobbies ?? "",
     bedtime: row.bedtime ?? "",
     cleanliness: row.cleanliness,
-    pets: row.pets
+    pets: row.pets,
+    hasPet: row.has_pet
   };
 }
 
 export function createPgStore(pool) {
   return {
+    /* ------------------------------ accounts ------------------------------ */
+
+    // Creates an account. Throws error.code "23505" if the email is taken.
+    async createUser(email, passwordHash) {
+      const result = await pool.query(
+        `INSERT INTO users (email, password_hash)
+         VALUES ($1, $2)
+         RETURNING id, email`,
+        [email, passwordHash]
+      );
+      return result.rows[0];
+    },
+
+    // The account with this email (including its password hash), or null.
+    async userForLogin(email) {
+      const result = await pool.query(
+        `SELECT id, email, password_hash
+         FROM users
+         WHERE email = $1`,
+        [email]
+      );
+      const row = result.rows[0];
+      return row ? { id: row.id, email: row.email, passwordHash: row.password_hash } : null;
+    },
+
     /* ------------------------------ sessions ------------------------------ */
 
     // Starts a login session and returns the token to send to the browser.
@@ -115,7 +137,7 @@ export function createPgStore(pool) {
 
     // Makes two users a match so they can message each other.
     // Safe to call twice for the same pair: it returns the existing match.
-    // THIS is the function the matching feature should call.
+    // recordSwipe() calls this when two people have liked each other.
     async createMatch(userId1, userId2) {
       if (userId1 === userId2) {
         throw new Error("A user can't be matched with themselves.");
@@ -250,8 +272,7 @@ export function createPgStore(pool) {
       return toMessage(result.rows[0]);
     },
 
-    /* ------------------------------- swipes ------------------------------- */
-    // Likes and Dislikes from the Home page (table: swipes, db/matching.sql).
+    /* ------------------------------- details ------------------------------- */
 
     // One user's saved roommate details, or null if they haven't saved any.
     async getDetails(userId) {
@@ -263,6 +284,39 @@ export function createPgStore(pool) {
       );
       return result.rows[0] ? toProfile(result.rows[0]) : null;
     },
+
+    // Creates the user's details row the first time, updates it after.
+    // ("Upsert": ON CONFLICT fires when the row already exists, and EXCLUDED
+    // means "the values we just tried to insert".)
+    async saveDetails(userId, details) {
+      await pool.query(
+        `INSERT INTO user_details
+           (user_id, name, age, hobbies, bedtime, cleanliness, pets, has_pet)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         ON CONFLICT (user_id) DO UPDATE SET
+           name        = EXCLUDED.name,
+           age         = EXCLUDED.age,
+           hobbies     = EXCLUDED.hobbies,
+           bedtime     = EXCLUDED.bedtime,
+           cleanliness = EXCLUDED.cleanliness,
+           pets        = EXCLUDED.pets,
+           has_pet     = EXCLUDED.has_pet,
+           updated_at  = NOW()`,
+        [
+          userId,
+          details.name.trim(),
+          Number(details.age),
+          details.hobbies,
+          details.bedtime === "" ? null : details.bedtime, // "" -> no bedtime
+          details.cleanliness,
+          details.pets,
+          details.hasPet
+        ]
+      );
+    },
+
+    /* ------------------------------- swipes ------------------------------- */
+    // Likes and Dislikes from the Home page (table: swipes, db/matching.sql).
 
     // People this user hasn't liked or disliked yet: everyone else who has
     // saved their details. (Accounts without details have nothing to show.)

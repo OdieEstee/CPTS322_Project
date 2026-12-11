@@ -16,8 +16,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./Messages.css";
-import type { AuthUser } from "./App.tsx";
-import { apiFetch, ApiError, type ChatMessage, type Match } from "./api.ts";
+import { apiFetch, ApiError, type AuthUser, type ChatMessage, type Match } from "./api.ts";
 
 const MESSAGE_POLL_MS = 2000; // check the open conversation for new messages
 const MATCH_POLL_MS = 5000; // refresh the inbox (new matches, previews)

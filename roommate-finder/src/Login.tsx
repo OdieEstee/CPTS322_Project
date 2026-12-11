@@ -1,110 +1,75 @@
+/*
+ * Login.tsx — the Log In / Sign Up card shown before anything else
+ */
 
 import { useState } from "react";
+import type { FormEvent } from "react";
 import "./Login.css";
-import type { AuthUser } from "./App.tsx";
+import { apiFetch, type AuthResponse, type AuthUser } from "./api.ts";
 
 type Mode = "login" | "signup";
 
-// Called with the logged-in user so App can show the Details page.
 interface LoginProps {
   onAuthenticated: (user: AuthUser) => void;
+  error?: string; // a problem App ran into after logging in
 }
 
-function Login({ onAuthenticated }: LoginProps) {
+function Login({ onAuthenticated, error = "" }: LoginProps) {
   const [mode, setMode] = useState<Mode>("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(
-    event: React.FormEvent<HTMLFormElement>
-  ) {
+  function switchMode(next: Mode) {
+    setMode(next);
+    setMessage("");
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
     setLoading(true);
 
     try {
-      const response = await fetch(
-        `http://localhost:3001/api/${mode}`,
-        {
-          method: "POST",
-          headers: {    
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, password }),
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Request failed.");
-      }
-
+      const data = await apiFetch<AuthResponse>(`/api/${mode}`, null, {
+        method: "POST",
+        body: { email, password }
+      });
       setPassword("");
-
-      // Both a new account and a successful login go to the Details page.
-      // The token is kept with the user so later requests can prove who it is.
       onAuthenticated({ ...data.user, token: data.token });
-    } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Could not connect to the server."
-      );
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not connect to the server.");
     } finally {
       setLoading(false);
     }
   }
 
-
+  const shownMessage = message || error;
 
   return (
     <main className="page">
-      <section className="auth-card">
-        <div className="brand-mark">R</div>
-
+      <section className="card auth-card">
+        <div className="brand-mark" aria-hidden="true">R</div>
         <h1>Roommate Finder</h1>
-        <p className="subtitle">
-          Find your place. Meet your people.
-        </p>
+        <p className="subtitle">Find your place. Meet your people.</p>
 
-        <div className="tabs">
-          <button
-            type="button"
-            className={mode === "login" ? "active" : ""}
-            onClick={() => {
-              setMode("login");
-              setMessage("");
-            }}
-          >
-            Log In
-          </button>
-
-          <button
-            type="button"
-            className={mode === "signup" ? "active" : ""}
-            onClick={() => {
-              setMode("signup");
-              setMessage("");
-            }}
-          >
-            Sign Up
-          </button>
+        <div className="tabs" role="tablist">
+          {(["login", "signup"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              role="tab"
+              aria-selected={mode === option}
+              className={mode === option ? "active" : ""}
+              onClick={() => switchMode(option)}
+            >
+              {option === "login" ? "Log In" : "Sign Up"}
+            </button>
+          ))}
         </div>
 
-        <h2>
-          {mode === "signup" ? "Create an account" : "Welcome back"}
-        </h2>
-
-        <p className="description">
-          {mode === "signup"
-            ? "Get started finding your ideal roommate."
-            : "Log in to continue your search."}
-        </p>
-
-        <form onSubmit={handleSubmit}>
+        <form className="form" onSubmit={handleSubmit}>
           <label htmlFor="email">Email address</label>
           <input
             id="email"
@@ -120,37 +85,23 @@ function Login({ onAuthenticated }: LoginProps) {
           <input
             id="password"
             type="password"
-            placeholder={
-              mode === "signup"
-                ? "At least 8 characters"
-                : "Enter your password"
-            }
+            placeholder={mode === "signup" ? "At least 8 characters" : "Enter your password"}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            autoComplete={
-              mode === "signup" ? "new-password" : "current-password"
-            }
+            autoComplete={mode === "signup" ? "new-password" : "current-password"}
             minLength={mode === "signup" ? 8 : undefined}
             maxLength={128}
             required
           />
 
-          {message && (
-            <p className="message" role="status">
-              {message}
+          {shownMessage && (
+            <p className="form-message error" role="alert">
+              {shownMessage}
             </p>
           )}
 
-          <button
-            className="submit-button"
-            type="submit"
-            disabled={loading}
-          >
-            {loading
-              ? "Please wait..."
-              : mode === "signup"
-                ? "Create Account"
-                : "Log In"}
+          <button className="button primary block" type="submit" disabled={loading}>
+            {loading ? "Please wait…" : mode === "signup" ? "Create account" : "Log in"}
           </button>
         </form>
       </section>

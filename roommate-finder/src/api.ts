@@ -1,12 +1,15 @@
 /*
- * api.ts — talking to the Express backend with the login token
+ * api.ts — every request to the Express backend goes through apiFetch()
  *
- * apiFetch() adds "Authorization: Bearer <token>" to every request, so the
- * server knows which user is asking (see server/auth.js), and turns error
- * responses into an ApiError with the server's message.
+ * apiFetch() adds "Authorization: Bearer <token>" when a token is given, so
+ * the server knows which user is asking (see server/auth.js), and turns
+ * error responses into an ApiError with the server's message.
  */
 
-export const API_BASE = "http://localhost:3001";
+// Requests go to the same address the page came from ("/api/..."). In
+// development, Vite forwards them to the Express server on port 3001 (see
+// vite.config.ts); in production, Express serves the page and the API itself.
+const API_BASE = "";
 
 export class ApiError extends Error {
   status: number;
@@ -19,7 +22,7 @@ export class ApiError extends Error {
 
 export async function apiFetch<T>(
   path: string,
-  token: string,
+  token: string | null,
   options: { method?: string; body?: unknown } = {}
 ): Promise<T> {
   let response: Response;
@@ -27,7 +30,7 @@ export async function apiFetch<T>(
     response = await fetch(`${API_BASE}${path}`, {
       method: options.method ?? "GET",
       headers: {
-        Authorization: `Bearer ${token}`,
+        ...(token && { Authorization: `Bearer ${token}` }),
         ...(options.body !== undefined && { "Content-Type": "application/json" })
       },
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined
@@ -41,6 +44,33 @@ export async function apiFetch<T>(
     throw new ApiError(response.status, data.message ?? "Request failed.");
   }
   return data as T;
+}
+
+/* Shapes returned by the account and details APIs (server/auth.js, details.js). */
+
+// The logged-in user. token proves who they are on every request.
+export interface AuthUser {
+  id: string;
+  email: string;
+  token: string;
+}
+
+export interface AuthResponse {
+  user: { id: string; email: string };
+  token: string;
+}
+
+// The My Details form. Values are strings, as the form holds them
+// (age "21", bedtime "23:00" or "", cleanliness "very-clean"...).
+// pets: comfortable living with a roommate's pet; hasPet: has their own.
+export interface UserDetails {
+  name: string;
+  age: string;
+  hobbies: string;
+  bedtime: string;
+  cleanliness: string;
+  pets: string;
+  hasPet: boolean;
 }
 
 /* Shapes returned by the messaging API (server/messaging.js). */
@@ -63,14 +93,8 @@ export interface Match {
 
 // A person shown on a match card. Values match the Details form
 // (e.g. cleanliness "very-clean", bedtime "23:00" or "").
-export interface Candidate {
+export interface Candidate extends UserDetails {
   id: string;
-  name: string;
-  age: string;
-  hobbies: string;
-  bedtime: string;
-  cleanliness: string;
-  pets: string;
   compatibility: number | null;
 }
 

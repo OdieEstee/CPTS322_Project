@@ -15,17 +15,15 @@
  * checks that the logged-in user is one of the two people in that match.
  * Anyone else gets 404, so they can't even tell whether the match exists.
  *
- * Matches themselves are created elsewhere, by store.createMatch().
+ * Matches are created by the Like button (matching.js -> store.recordSwipe).
  */
 
 import express from "express";
 import { requireAuth } from "./auth.js";
+import { isUuid } from "./validate.js";
 import { MAX_PAGE_SIZE } from "./store.js";
 
 export const MAX_MESSAGE_LENGTH = 2000;
-
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Reads an optional whole-number query parameter.
 // Returns undefined if it's missing, null if it's invalid.
@@ -43,7 +41,7 @@ export function createMessagingRouter(store) {
   // Sends the error response itself and returns false if not.
   async function checkMatchAccess(req, res) {
     const { matchId } = req.params;
-    if (!UUID_PATTERN.test(matchId)) {
+    if (!isUuid(matchId)) {
       res.status(400).json({ message: "Invalid conversation ID." });
       return false;
     }

@@ -1,101 +1,88 @@
+/*
+ * MatchCard.tsx — one roommate's card on the Home page, with Like / Dislike
+ */
 
 import "./MatchCard.css";
+import type { Candidate } from "./api.ts";
+import { bedtimeLabel, cleanlinessLabel, hobbyList, petsLabel } from "./labels.ts";
 
-// Defines the information that each roommate profile contains.
-export interface RoommateProfile {
-  id: string;
-  name: string;
-  age: number;
-  hobbies: string;
-  bedtime: string;
-  cleanliness: string;
-  pets: string;
-  compatibility?: number | null;
-}
-
-// Defines what Home.tsx passes to MatchCard.
 interface MatchCardProps {
-  profile: RoommateProfile;
-
+  profile: Candidate;
   // Set while the card slides away: "right" after Like, "left" after Dislike.
   leaving?: "left" | "right" | null;
-
-  // Functions called when the user selects Like or Dislike.
-  onLike: (id: string) => void;
-  onDislike: (id: string) => void;
+  onLike: () => void;
+  onDislike: () => void;
 }
 
-// MatchCard is a reusable React component.
 function MatchCard({ profile, leaving = null, onLike, onDislike }: MatchCardProps) {
-  const className = leaving ? `match-card leaving-${leaving}` : "match-card";
+  const hobbies = hobbyList(profile.hobbies);
 
   return (
-    <article className={className} aria-label={`${profile.name}, ${profile.age}`}>
-
-      {/* Profile image placeholder */}
-      <div className="match-card-image">
+    <article
+      className={leaving ? `match-card leaving-${leaving}` : "match-card"}
+      aria-label={`${profile.name}, ${profile.age}`}
+    >
+      <div className="match-card-top">
         <span className="match-card-avatar" aria-hidden="true">
-          👤
+          {profile.name.charAt(0).toUpperCase()}
         </span>
-        <span>Profile photo coming soon</span>
+        {profile.hasPet && <span className="match-card-pet">🐾 Has a pet</span>}
+        {profile.compatibility !== null && (
+          <span className="match-card-score">{profile.compatibility}% match</span>
+        )}
       </div>
 
-      {/* Roommate information */}
       <div className="match-card-content">
+        <h2>
+          {profile.name}, <span className="match-card-age">{profile.age}</span>
+        </h2>
 
-        <div className="match-card-heading">
-          <h2>{profile.name}, {profile.age}</h2>
+        <dl className="match-card-facts">
+          <div>
+            <dt>Bedtime</dt>
+            <dd>{bedtimeLabel(profile.bedtime)}</dd>
+          </div>
+          <div>
+            <dt>Cleanliness</dt>
+            <dd>{cleanlinessLabel(profile.cleanliness)}</dd>
+          </div>
+          <div>
+            <dt>Pets</dt>
+            <dd>{petsLabel(profile.pets)}</dd>
+          </div>
+        </dl>
 
-          {/* Only display compatibility if a score exists. */}
-          {profile.compatibility !== undefined && profile.compatibility !== null && (
-            <span className="match-card-compatibility">
-              {profile.compatibility}% Match
-            </span>
+        <div className="match-card-hobbies">
+          <h3>Hobbies</h3>
+          {hobbies.length > 0 ? (
+            <ul>
+              {hobbies.map((hobby) => (
+                <li key={hobby}>{hobby}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>Not listed</p>
           )}
         </div>
 
-        {/* Display the user's roommate preferences. */}
-        <div className="match-card-details">
-          <p>
-            <strong>Hobbies:</strong> {profile.hobbies}
-          </p>
-
-          <p>
-            <strong>Bedtime:</strong> {profile.bedtime}
-          </p>
-
-          <p>
-            <strong>Cleanliness:</strong> {profile.cleanliness}
-          </p>
-
-          <p>
-            <strong>Pets:</strong> {profile.pets}
-          </p>
-        </div>
-
-        {/* Like and Dislike buttons */}
         <div className="match-card-actions">
           <button
             type="button"
-            className="dislike-button"
+            className="button secondary"
             disabled={leaving !== null}
-            onClick={() => onDislike(profile.id)}
+            onClick={onDislike}
           >
-            <span aria-hidden="true">👎</span>
-            Dislike
+            Pass
           </button>
-
           <button
             type="button"
-            className="like-button"
+            className="button primary"
             disabled={leaving !== null}
-            onClick={() => onLike(profile.id)}
+            onClick={onLike}
           >
-            <span aria-hidden="true">❤️</span>
             Like
           </button>
         </div>
-
       </div>
     </article>
   );

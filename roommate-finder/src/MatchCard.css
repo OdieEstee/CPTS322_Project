@@ -1,30 +1,18 @@
+/* MatchCard.tsx — one roommate's card. Shared pieces are in index.css. */
 
-/* ==================================================
-   MatchCard.css
-   Roommate profile card styling.
-
-   Matches Login.css and Details.css.
-   ================================================== */
-
-/* Main roommate profile card */
 .match-card {
   width: 100%;
-  max-width: 420px;
-  margin: 0 auto;
   overflow: hidden;
-
-  background: white;
-  border: 1px solid #e6e9e3;
-  border-radius: 20px;
-  box-shadow: 0 12px 40px rgb(30 50 30 / 7%);
-}
-
-/* Swipe animation: Like slides the card right, Dislike slides it left.
-   Home.tsx waits for this to finish (SWIPE_MS) before showing the next card. */
-.match-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  text-align: left;
   transition: transform 0.35s ease, opacity 0.35s ease;
 }
 
+/* Swipe animation: Like slides the card right, Pass slides it left.
+   Home.tsx waits for this to finish (SWIPE_MS) before showing the next card. */
 .match-card.leaving-right {
   transform: translateX(140%) rotate(14deg);
   opacity: 0;
@@ -46,168 +34,140 @@
   }
 }
 
-/* Profile image section */
-.match-card-image {
-  width: 100%;
-  min-height: 210px;
+.match-card-top {
+  position: relative;
+  height: 170px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #dff3df, #c7e6cf);
+}
 
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+.match-card-avatar {
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  border: 4px solid white;
+  border-radius: 50%;
+  background: var(--green);
+  color: white;
+  font-size: 42px;
+  font-weight: 750;
+  box-shadow: 0 6px 18px rgb(30 80 48 / 25%);
+}
 
-  background: #dff3df;
-  color: #27643c;
+.match-card-pet {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: white;
+  color: #6a4a1d;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.match-card-score {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: white;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.match-card-content {
+  padding: 22px 24px 24px;
+}
+
+.match-card-content h2 {
+  font-size: 24px;
+}
+
+.match-card-age {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.match-card-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.match-card-facts div {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.match-card-facts dt {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.match-card-facts dd {
+  margin: 2px 0 0;
   font-size: 14px;
   font-weight: 600;
 }
 
-/* Placeholder avatar */
-.match-card-avatar {
-  font-size: 65px;
-  line-height: 1;
+.match-card-hobbies h3 {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-/* Container for roommate information */
-.match-card-content {
-  padding: 28px;
-}
-
-/* Name and compatibility section */
-.match-card-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-
-  margin-bottom: 20px;
-}
-
-/* Name and age */
-.match-card-heading h2 {
+.match-card-hobbies ul {
   margin: 0;
-  color: #27643c;
-  font-size: 24px;
-  text-align: left;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-/* Compatibility score */
-.match-card-compatibility {
-  padding: 7px 12px;
-
-  background: #dff3df;
-  color: #27643c;
-
-  border-radius: 20px;
+.match-card-hobbies li {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
   font-size: 13px;
-  font-weight: 650;
-  white-space: nowrap;
+  font-weight: 600;
 }
 
-/* Container for profile preferences */
-.match-card-details {
-  padding: 18px;
-  background: #f3f5f1;
-  border-radius: 12px;
-}
-
-/* Individual preference rows */
-.match-card-details p {
-  margin: 0 0 12px;
-  color: #202321;
+.match-card-hobbies p {
+  color: var(--text-muted);
   font-size: 14px;
-  line-height: 1.6;
-  text-align: left;
 }
 
-/* Remove bottom margin from last preference */
-.match-card-details p:last-child {
-  margin-bottom: 0;
-}
-
-/* Preference labels */
-.match-card-details strong {
-  color: #27643c;
-  font-weight: 650;
-}
-
-/* Container for Like and Dislike */
 .match-card-actions {
   display: flex;
   gap: 12px;
-  margin-top: 24px;
+  margin-top: 22px;
 }
 
-/* Shared button styling */
-.match-card-actions button {
+.match-card-actions .button {
   flex: 1;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-
-  padding: 13px 16px;
-  border: none;
-  border-radius: 9px;
-
-  font-size: 15px;
-  font-weight: 650;
-
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
+  padding: 13px;
 }
 
-/* Dislike button */
-.match-card-actions .dislike-button {
-  background: #f0f2ef;
-  color: #687069;
-}
-
-.match-card-actions .dislike-button:hover {
-  background: #e1e5df;
+.match-card-actions .button:hover:not(:disabled) {
   transform: translateY(-2px);
 }
 
-/* Like button */
-.match-card-actions .like-button {
-  background: #27643c;
-  color: white;
-}
-
-.match-card-actions .like-button:hover {
-  background: #1e5030;
-  transform: translateY(-2px);
-}
-
-.match-card-actions button:disabled {
-  cursor: default;
-  transform: none;
-}
-
-/* Keyboard focus visibility */
-.match-card-actions button:focus-visible {
-  outline: 3px solid #47875a;
-  outline-offset: 3px;
-}
-
-/* Mobile responsiveness */
-@media (max-width: 480px) {
-  .match-card {
-    max-width: 100%;
-  }
-
-  .match-card-image {
-    min-height: 180px;
-  }
-
-  .match-card-content {
-    padding: 20px;
-  }
-
-  .match-card-heading h2 {
-    font-size: 22px;
+@media (max-width: 420px) {
+  .match-card-facts {
+    grid-template-columns: 1fr;
   }
 }

@@ -16,6 +16,11 @@
 #
 # To look inside the database by hand:
 #   docker exec -it roommate_db psql -U roommate_user -d roommate_finder
+#
+# HOSTING A LIVE DEMO (on a cloud server, see "Hosting a Live Demo" in README):
+#   docker compose --profile app up -d --build
+# also starts the "app" and "caddy" services below: the whole site behind
+# HTTPS. Without --profile app (as in "npm run db:up"), only the database runs.
 # =============================================================================
 
 services:
@@ -39,8 +44,10 @@ services:
 
     # Makes the database reachable from your laptop at localhost:5432,
     # which is where the Express server (server/db.js) connects.
+    # "127.0.0.1:" means only this machine can connect, never the internet,
+    # which matters when this runs on a cloud server.
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
 
     volumes:
       # Named volume: keeps the data saved when the container is stopped or
@@ -59,6 +66,40 @@ services:
       timeout: 5s
       retries: 5
 
-# Declares the named volume used above for permanent storage.
+  # The website + API (built from the Dockerfile). Only starts with --profile app.
+  app:
+    profiles: ["app"]
+    build: .
+    container_name: roommate_app
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_HOST: db # the database service's name on Docker's network
+      POSTGRES_PORT: 5432
+    depends_on:
+      db:
+        condition: service_healthy # wait until PostgreSQL accepts connections
+
+  # Gets an HTTPS certificate for SITE_ADDRESS and forwards traffic to the app.
+  caddy:
+    profiles: ["app"]
+    image: caddy:2
+    container_name: roommate_caddy
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # keeps the certificate between restarts
+    depends_on:
+      - app
+
+# Declares the named volumes used above for permanent storage.
 volumes:
   roommate_data:
+  caddy_data:

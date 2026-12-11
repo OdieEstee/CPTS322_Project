@@ -1,111 +1,296 @@
+/*
+ * index.css — colors and building blocks shared by every page
+ *
+ * Page files (Login.css, Home.css, ...) only add what's specific to them.
+ * Change a color here and it changes everywhere.
+ */
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --green: #27643c;
+  --green-dark: #1e5030;
+  --green-soft: #dff3df;
+  --green-focus: rgb(71 135 90 / 25%);
+  --bg: #f3f5f1;
+  --surface: #ffffff;
+  --surface-muted: #f0f2ef;
+  --border: #e3e7e1;
+  --input-border: #d4dad2;
+  --text: #202321;
+  --text-muted: #6c746d;
+  --danger: #b3261e;
+  --radius: 18px;
+  --shadow: 0 10px 34px rgb(30 50 30 / 8%);
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  min-height: 100svh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
 }
 
 h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+h2,
+h3 {
+  margin: 0;
+  color: var(--green);
+  line-height: 1.2;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
 p {
   margin: 0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+.muted {
+  color: var(--text-muted);
 }
 
-code {
+.page-status {
+  margin: 40px auto;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ---- Page layout and cards ---- */
+
+.page {
+  min-height: calc(100svh - 60px);
+  display: flex;
+  justify-content: center;
+  align-items: safe center;
+  padding: 32px 20px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.brand-mark {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+  border-radius: 14px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.brand-mark.small {
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  border-radius: 9px;
   font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+}
+
+.subtitle {
+  margin: 8px 0 24px;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ---- Buttons ---- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.button.primary {
+  background: var(--green);
+  color: white;
+}
+
+.button.primary:hover:not(:disabled) {
+  background: var(--green-dark);
+}
+
+.button.secondary {
+  background: var(--surface-muted);
+  color: #3d453f;
+}
+
+.button.secondary:hover:not(:disabled) {
+  background: #e1e5df;
+}
+
+.button.small {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+.button.block {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+button:focus-visible,
+.button:focus-visible {
+  outline: 3px solid var(--green-focus);
+  outline-offset: 2px;
+}
+
+/* ---- Forms ---- */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.form label {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form input,
+.form select {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  background: var(--surface);
+  outline: none;
+}
+
+.form input:focus,
+.form select:focus,
+textarea:focus {
+  border-color: #47875a;
+  box-shadow: 0 0 0 3px var(--green-focus);
+}
+
+.form .checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.form .checkbox-row input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--green);
+  box-shadow: none;
+}
+
+.form .hint {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.field-row {
+  display: flex;
+  gap: 12px;
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-message {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.form-message.error {
+  color: var(--danger);
+}
+
+/* ---- Notices (match banner, "add your details") ---- */
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid;
+  border-radius: 14px;
+  font-size: 14px;
+}
+
+.notice.success {
+  background: var(--green-soft);
+  border-color: #bfe3c4;
+  color: #1f4d2f;
+}
+
+.notice.warning {
+  background: #fff8e6;
+  border-color: #f1e2b6;
+  color: #5c4b1d;
+}
+
+.notice-actions {
+  display: flex;
+  gap: 8px;
+}
+
+kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--input-border);
+  border-radius: 5px;
+  background: var(--surface);
+  font: inherit;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .field-row {
+    flex-direction: column;
+    gap: 8px;
+  }
 }

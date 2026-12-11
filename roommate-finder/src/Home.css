@@ -1,262 +1,79 @@
+/* Home.tsx — the discovery page. Shared pieces are in index.css. */
+
 .home-page {
-  min-height: 100vh;
   width: 100%;
-  box-sizing: border-box;
-  background: #f3f5f1;
-  color: #202321;
-
-  display: flex;
-  flex-direction: column;
-}
-
-/* Application header */
-.home-header {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 22px 32px;
-
-  background: white;
-  border-bottom: 1px solid #e6e9e3;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Application title */
-.home-header h1 {
-  margin: 0;
-  color: #27643c;
-  font-size: 26px;
-  font-weight: 700;
-  text-align: center;
-}
-
-/* Main dashboard content */
-.home-main {
-  width: 100%;
-  max-width: 1100px;
+  max-width: 520px;
   margin: 0 auto;
-  padding: 40px 24px;
-  box-sizing: border-box;
-
-  flex: 1;
+  padding: 32px 20px 48px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: 18px;
 }
 
-/* Discover Roommates heading */
-.home-main h2 {
-  margin: 0 0 12px;
-  color: #27643c;
+.home-intro {
+  text-align: center;
+}
+
+.home-intro h1 {
   font-size: 28px;
-  font-weight: 700;
-  text-align: center;
 }
 
-/* Dashboard description */
-.home-main > p {
-  margin: 0 0 32px;
-  color: #6c746d;
+.home-intro p {
+  margin-top: 6px;
+  color: var(--text-muted);
   font-size: 15px;
-  line-height: 1.6;
-  text-align: center;
 }
 
-/* Section where MatchCard will appear */
 .match-area {
-  width: 100%;
-  max-width: 480px;
-  box-sizing: border-box;
-
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
-}
-
-/* Placeholder heading */
-.match-area h3 {
-  margin: 0;
-  color: #27643c;
-  font-size: 20px;
-  font-weight: 650;
-  text-align: center;
-}
-
-/* Placeholder description */
-.match-area > p {
-  margin: 0;
-  color: #6c746d;
-  font-size: 14px;
-  text-align: center;
-}
-
-/* Shared buttons in the notices and empty state */
-.home-notice button,
-.home-match-actions button,
-.home-empty-actions button,
-.home-picks button {
-  padding: 9px 16px;
-  border: none;
-  border-radius: 9px;
-  background: #27643c;
-  color: white;
-  font-size: 14px;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.home-notice button:hover,
-.home-match-actions button:hover,
-.home-empty-actions button:hover {
-  background: #1e5030;
-}
-
-.home-match-actions button.secondary,
-.home-empty-actions button.secondary {
-  background: #f0f2ef;
-  color: #3d453f;
-}
-
-.home-match-actions button.secondary:hover,
-.home-empty-actions button.secondary:hover {
-  background: #e1e5df;
-}
-
-/* "Add your details" notice */
-.home-notice {
-  width: 100%;
-  max-width: 480px;
-  box-sizing: border-box;
-  margin-bottom: 20px;
-  padding: 14px 18px;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 14px;
-
-  background: #fff8e6;
-  border: 1px solid #f1e2b6;
-  border-radius: 12px;
-  color: #5c4b1d;
-  font-size: 14px;
 }
 
-/* "It's a match!" banner */
-.home-match-banner {
-  width: 100%;
-  max-width: 480px;
-  box-sizing: border-box;
-  margin-bottom: 20px;
-  padding: 18px 20px;
-
-  background: #dff3df;
-  border: 1px solid #bfe3c4;
-  border-radius: 14px;
-  color: #1f4d2f;
-  font-size: 15px;
-  text-align: center;
-}
-
-.home-match-actions {
-  margin-top: 12px;
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
-.home-error {
-  margin: 0 0 16px;
-  color: #b3261e;
-  font-size: 14px;
-}
-
-/* Small line under the card */
 .home-hint {
-  margin: 0;
-  color: #6c746d;
+  color: var(--text-muted);
   font-size: 13px;
-  text-align: center;
 }
 
-/* Shown when there's no one left to see */
 .home-empty {
   width: 100%;
-  box-sizing: border-box;
-  padding: 40px 28px;
-
+  padding: 36px 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-
-  background: white;
-  border: 1px solid #e6e9e3;
-  border-radius: 20px;
-  box-shadow: 0 12px 40px rgb(30 50 30 / 7%);
+  gap: 10px;
   text-align: center;
-}
-
-.home-empty > span {
-  font-size: 48px;
-  line-height: 1;
-}
-
-.home-empty h3 {
-  margin: 0;
-  color: #27643c;
-  font-size: 20px;
-}
-
-.home-empty p {
-  margin: 0;
-  color: #6c746d;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.home-empty .home-empty-summary {
-  color: #202321;
   font-size: 15px;
 }
 
-.home-empty-summary strong {
-  color: #27643c;
+.home-empty h2 {
+  font-size: 21px;
 }
 
-.home-empty-actions {
-  margin-top: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
+.home-empty strong {
+  color: var(--green);
+}
+
+.home-empty .button {
+  margin-top: 6px;
 }
 
 /* "Your picks": Liked and Passed lists */
 .home-picks {
-  width: 100%;
-  max-width: 480px;
-  box-sizing: border-box;
-  margin-top: 32px;
-
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 14px;
+  margin-top: 10px;
 }
 
-.home-picks > div {
+.home-picks .card {
   padding: 16px 18px;
-  background: white;
-  border: 1px solid #e6e9e3;
-  border-radius: 14px;
+  box-shadow: none;
 }
 
-.home-picks h3 {
-  margin: 0 0 10px;
-  color: #27643c;
+.home-picks h2 {
+  margin-bottom: 10px;
   font-size: 15px;
 }
 
@@ -267,60 +84,24 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  font-size: 14px;
 }
 
 .home-picks li {
+  min-height: 30px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 14px;
-  color: #202321;
 }
 
-.home-picks li button {
-  padding: 5px 10px;
+.home-picks li.muted,
+.home-picks .muted {
   font-size: 12px;
 }
 
-.home-pick-status,
-.home-pick-empty {
-  color: #8a918b;
-  font-size: 12px;
-}
-
-.home-notice button:focus-visible,
-.home-match-actions button:focus-visible,
-.home-empty-actions button:focus-visible,
-.home-picks button:focus-visible {
-  outline: 3px solid #47875a;
-  outline-offset: 3px;
-}
-
-/* Mobile layout */
-@media (max-width: 600px) {
-  .home-header {
-    padding: 18px 16px;
-  }
-
-  .home-header h1 {
-    font-size: 22px;
-  }
-
-  .home-main {
-    padding: 28px 16px;
-  }
-
-  .home-main h2 {
-    font-size: 24px;
-  }
-
+@media (max-width: 520px) {
   .home-picks {
     grid-template-columns: 1fr;
-  }
-
-  .home-notice {
-    flex-direction: column;
-    text-align: center;
   }
 }

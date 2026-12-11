@@ -18,10 +18,8 @@
 
 import express from "express";
 import { requireAuth } from "./auth.js";
+import { isUuid } from "./validate.js";
 import { compatibility } from "./compatibility.js";
-
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function createMatchingRouter(store) {
   const router = express.Router();
@@ -51,7 +49,7 @@ export function createMatchingRouter(store) {
     const targetId = req.body?.targetId;
     const liked = req.body?.liked;
 
-    if (typeof targetId !== "string" || !UUID_PATTERN.test(targetId) || typeof liked !== "boolean") {
+    if (!isUuid(targetId) || typeof liked !== "boolean") {
       return res.status(400).json({
         message: 'Send { "targetId": "<user id>", "liked": true or false }.'
       });

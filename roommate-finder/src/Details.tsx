@@ -1,242 +1,196 @@
-
 /*
- * Details.tsx
+ * Details.tsx — the My Details form (name, age, hobbies, bedtime,
+ * cleanliness, pets, and whether the user has a pet)
  *
- * Collects user information for the Roommate Finder application.
- * Information includes name, age, hobbies, bedtime, cleanliness,
- * and pet preferences.
- *
- * When the page opens, it loads the user's saved details from the
- * Express backend (server.js) and fills in the fields. A brand-new
- * account has empty details, so the fields start blank.
- *
- * When the user submits the form, the information is converted
- * into JSON and sent to the backend using an HTTP PUT request,
- * which saves it inside PostgreSQL.
- *
- * After saving successfully, the user is redirected to Home
- * through the onSaved callback provided by App.tsx.
- *
- * CORS allows the React frontend to communicate with the
- * Express backend running on a different port.
+ * Loads the user's saved details from GET /api/details (empty strings for a
+ * new account) and saves them with PUT /api/details. These are what other
+ * people see on this user's card, and what the match score is based on.
  */
 
 import { useEffect, useState } from "react";
-import type { SubmitEvent, ChangeEvent } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import "./Details.css";
+import { apiFetch, ApiError, type AuthUser, type UserDetails } from "./api.ts";
+import { CLEANLINESS_OPTIONS, PET_OPTIONS } from "./labels.ts";
 
-// Defines the roommate information collected from the user.
-interface UserDetails {
-  name: string;
-  age: string;
-  hobbies: string;
-  bedtime: string;
-  cleanliness: string;
-  pets: string;
-}
-
-// Defines the information passed from App.tsx.
 interface DetailsProps {
-  userId: string;
-  onSaved?: () => void;
+  user: AuthUser;
+  onSaved: () => void;
+  onSessionExpired: () => void;
 }
 
-// Receives the logged-in user's ID and callback from App.tsx.
-function Details({ userId, onSaved }: DetailsProps) {
+const EMPTY: UserDetails = {
+  name: "",
+  age: "",
+  hobbies: "",
+  bedtime: "",
+  cleanliness: "",
+  pets: "",
+  hasPet: false
+};
 
-  // Stores all roommate information in one state object.
-  const [userDetails, setUserDetails] = useState<UserDetails>({
-    name: "",
-    age: "",
-    hobbies: "",
-    bedtime: "",
-    cleanliness: "",
-    pets: ""
-  });
+function Details({ user, onSaved, onSessionExpired }: DetailsProps) {
+  const [details, setDetails] = useState<UserDetails>(EMPTY);
+  const [isNew, setIsNew] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
-  // Loads the user's saved details and fills in the form.
-  // A freshly created account returns empty strings.
+  function handleError(err: unknown) {
+    if (err instanceof ApiError && err.status === 401) onSessionExpired();
+    else setError(err instanceof Error ? err.message : "Something went wrong.");
+  }
+
   useEffect(() => {
     let cancelled = false;
-
-    async function loadDetails() {
-      try {
-        const response = await fetch(
-          `http://localhost:3001/api/details/${encodeURIComponent(userId)}`
-        );
-
-        if (!response.ok) {
-          throw new Error("Failed to load user details");
-        }
-
-        const saved: Partial<UserDetails> = await response.json();
-
-        if (!cancelled) {
-          setUserDetails(prev => ({ ...prev, ...saved }));
-        }
-      } catch (error) {
-        console.error("Error loading user details:", error);
+    apiFetch<UserDetails>("/api/details", user.token).then(
+      (saved) => {
+        if (cancelled) return;
+        setDetails(saved);
+        setIsNew(!saved.name);
+      },
+      (err) => {
+        if (cancelled) return;
+        if (err instanceof ApiError && err.status === 401) onSessionExpired();
+        else setError("Couldn't load your saved details.");
       }
-    }
-
-    loadDetails();
-
+    );
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [user.token, onSessionExpired]);
 
-  // Updates the corresponding field when the user changes an input.
-  function handleChange(
-    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) {
-    const { name, value } = e.target;
-
-    setUserDetails(prev => ({
-      ...prev,
-      [name]: value
+  function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
+    const { name, value } = event.target;
+    const isCheckbox = event.target instanceof HTMLInputElement && event.target.type === "checkbox";
+    setDetails((current) => ({
+      ...current,
+      [name]: isCheckbox ? (event.target as HTMLInputElement).checked : value
     }));
   }
 
-  /*
-   * Sends the user's preferences to Express.
-   * The userId identifies which profile is being saved.
-   * PUT creates or updates the user's saved information.
-   */
-  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
-    // Prevents the page from refreshing.
-    e.preventDefault();
-
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
     try {
-      // Sends user information to the correct profile.
-      const response = await fetch(
-        `http://localhost:3001/api/details/${encodeURIComponent(userId)}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(userDetails)
-        }
-      );
-
-      // Checks whether Express successfully saved the information.
-      if (!response.ok) {
-        throw new Error("Failed to save user details");
-      }
-
-      // Confirms the data was successfully saved.
-      alert("User details saved successfully!");
-
-      // Notifies App.tsx to switch to the Home page.
-      onSaved?.();
-
-    } catch (error) {
-      console.error("Error saving user details:", error);
-      alert("Error saving details. Please try again.");
+      await apiFetch("/api/details", user.token, { method: "PUT", body: details });
+      onSaved();
+    } catch (err) {
+      handleError(err);
+      setSaving(false);
     }
   }
 
   return (
     <main className="page">
-      <section className="details-card">
-        <div className="brand-mark">R</div>
-
-        <h1>Roommate Details</h1>
-
+      <section className="card details-card">
+        <h1>{isNew ? "Set up your profile" : "My Details"}</h1>
         <p className="subtitle">
-          Please enter your information and living preferences.
+          This is what other people see on your card, and how we score your matches.
         </p>
 
-        <form onSubmit={handleSubmit}>
+        <form className="form" onSubmit={handleSubmit}>
+          <div className="field-row">
+            <div className="field grow">
+              <label htmlFor="name">Name</label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                maxLength={100}
+                value={details.name}
+                onChange={handleChange}
+                autoComplete="given-name"
+                required
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="age">Age</label>
+              <input
+                id="age"
+                name="age"
+                type="number"
+                min="18"
+                max="120"
+                step="1"
+                value={details.age}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
 
-          {/* User's name */}
-          <label htmlFor="name">Name:</label>
-          <input
-            id="name"
-            type="text"
-            name="name"
-            value={userDetails.name}
-            onChange={handleChange}
-            required
-          />
-
-          {/* User's age */}
-          <label htmlFor="age">Age:</label>
-          <input
-            id="age"
-            type="number"
-            name="age"
-            min="18"
-            step="1"
-            value={userDetails.age}
-            onChange={handleChange}
-            required
-          />
-
-          {/* User's hobbies */}
-          <label htmlFor="hobbies">Hobbies:</label>
+          <label htmlFor="hobbies">Hobbies</label>
           <input
             id="hobbies"
-            type="text"
             name="hobbies"
-            value={userDetails.hobbies}
+            type="text"
+            maxLength={500}
+            value={details.hobbies}
             onChange={handleChange}
-            placeholder="Gaming, hiking, sports..."
+            placeholder="Gaming, hiking, cooking…"
           />
+          <p className="hint">Separate with commas. Shared hobbies raise your match score.</p>
 
-          {/* Bedtime and cleanliness preferences */}
           <div className="field-row">
             <div className="field">
-              <label htmlFor="bedtime">Bedtime:</label>
+              <label htmlFor="bedtime">Usual bedtime</label>
               <input
                 id="bedtime"
-                type="time"
                 name="bedtime"
-                value={userDetails.bedtime}
+                type="time"
+                value={details.bedtime}
                 onChange={handleChange}
               />
             </div>
-
             <div className="field">
-              <label htmlFor="cleanliness">Cleanliness:</label>
+              <label htmlFor="cleanliness">Cleanliness</label>
               <select
                 id="cleanliness"
                 name="cleanliness"
-                value={userDetails.cleanliness}
+                value={details.cleanliness}
                 onChange={handleChange}
                 required
               >
-                <option value="">Select cleanliness</option>
-                <option value="relaxed">Relaxed</option>
-                <option value="moderate">Moderate</option>
-                <option value="very-clean">Very Clean</option>
+                <option value="">Choose one</option>
+                {CLEANLINESS_OPTIONS.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
 
-          {/* User's pet preferences */}
-          <label htmlFor="pets">
-            Are you comfortable living with pets?
+          <label className="checkbox-row">
+            <input
+              type="checkbox"
+              name="hasPet"
+              checked={details.hasPet}
+              onChange={handleChange}
+            />
+            I have a pet
           </label>
-          <select
-            id="pets"
-            name="pets"
-            value={userDetails.pets}
-            onChange={handleChange}
-            required
-          >
-            <option value="">Select an option</option>
-            <option value="yes">Yes</option>
-            <option value="no">No</option>
-            <option value="depends">Depends on the animal</option>
+
+          <label htmlFor="pets">Comfortable living with a roommate's pet?</label>
+          <select id="pets" name="pets" value={details.pets} onChange={handleChange} required>
+            <option value="">Choose one</option>
+            {PET_OPTIONS.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
 
-          {/* Saves user details and navigates to Home */}
-          <button className="submit-button" type="submit">
-            Save Details
-          </button>
+          {error && (
+            <p className="form-message error" role="alert">
+              {error}
+            </p>
+          )}
 
+          <button className="button primary block" type="submit" disabled={saving}>
+            {saving ? "Saving…" : isNew ? "Save and start browsing" : "Save changes"}
+          </button>
         </form>
       </section>
     </main>

@@ -1,9 +1,9 @@
 /*
  * match-users.js — makes two existing accounts a match, for testing messaging
  *
- * The real "check for matches" feature isn't built yet, so this script
- * stands in for it. It calls the same store.createMatch() function that
- * feature will call.
+ * In the app, a match happens when two people Like each other. This script
+ * is a shortcut that skips the swiping: it calls the same store.createMatch()
+ * function that a mutual Like does.
  *
  * Usage (from the project's top folder, with the database running):
  *     npm run match -- alice@example.com bob@example.com
@@ -13,7 +13,7 @@
  *     npm run match -- alice@example.com bob@example.com --unmatch
  */
 
-import { pool, ensureMessagingTables } from "./db.js";
+import { pool, ensureTables } from "./db.js";
 import { createPgStore } from "./store.js";
 
 const args = process.argv.slice(2);
@@ -30,7 +30,7 @@ if (emails.length !== 2) {
 const store = createPgStore(pool);
 
 try {
-  await ensureMessagingTables();
+  await ensureTables();
 
   const ids = [];
   for (const email of emails) {

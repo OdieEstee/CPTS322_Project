@@ -23,8 +23,9 @@ const ENV_FILE = path.join(__dirname, "..", "..", ".env");
 
 // Load the .env values into process.env. process.loadEnvFile is built into
 // Node 20.12+, so no extra package (like dotenv) is needed.
+// (Skipped when the settings are already set, e.g. by docker-compose.)
 try {
-  process.loadEnvFile(ENV_FILE);
+  if (!process.env.POSTGRES_DB) process.loadEnvFile(ENV_FILE);
 } catch {
   console.warn(
     `No .env file found at ${ENV_FILE}. ` +
@@ -71,33 +72,23 @@ export async function checkDatabaseConnection() {
 }
 
 /*
- * Creates the sessions, matches and messages tables if they don't exist yet,
- * by running db/messaging.sql (every statement in it is IF NOT EXISTS).
- * This lets a database created before messaging existed pick up the new
- * tables without "npm run db:reset", which would delete every account.
+ * Creates any missing tables by running the files in db/ in order. Every
+ * statement in them is IF NOT EXISTS, so this is safe on every start: an
+ * empty database (e.g. on a cloud server) gets all the tables, and one
+ * created before a feature existed picks up the new ones without
+ * "npm run db:reset" (which would delete every account).
  */
-const MESSAGING_SQL = path.join(__dirname, "..", "..", "db", "messaging.sql");
+const LATER_TABLES = ["init.sql", "messaging.sql", "matching.sql"].map((file) =>
+  path.join(__dirname, "..", "..", "db", file)
+);
 
-export async function ensureMessagingTables() {
+export async function ensureTables() {
   try {
-    await pool.query(await fs.readFile(MESSAGING_SQL, "utf8"));
-    console.log("Messaging tables are ready.");
+    for (const file of LATER_TABLES) {
+      await pool.query(await fs.readFile(file, "utf8"));
+    }
+    console.log("Database tables are ready.");
   } catch (error) {
-    console.error(`Could not set up the messaging tables: ${error.message}`);
-  }
-}
-
-/*
- * Creates the swipes table (Likes and Dislikes) if it doesn't exist yet, by
- * running db/matching.sql. Same idea as ensureMessagingTables() above.
- */
-const MATCHING_SQL = path.join(__dirname, "..", "..", "db", "matching.sql");
-
-export async function ensureMatchingTables() {
-  try {
-    await pool.query(await fs.readFile(MATCHING_SQL, "utf8"));
-    console.log("Matching tables are ready.");
-  } catch (error) {
-    console.error(`Could not set up the matching tables: ${error.message}`);
+    console.error(`Could not set up the database tables: ${error.message}`);
   }
 }

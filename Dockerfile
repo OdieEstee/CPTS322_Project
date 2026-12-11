@@ -1,70 +1,45 @@
-
 # ==========================================================
-# Roommate Finder - Application Dockerfile
+# Roommate Finder - application image
 #
-# PURPOSE:
-# Builds the React frontend and runs the Express backend
-# inside one Docker container.
+# Builds the React frontend, then runs the Express server, which serves
+# both the website and the API on port 3001. PostgreSQL runs in its own
+# container (see docker-compose.yml).
 #
-# PostgreSQL runs separately through docker-compose.yml.
+# The folders inside the image mirror the repo, so the server finds the
+# database files at ../../db just like it does on your laptop:
+#   /app/db                       the .sql files (tables are created on start)
+#   /app/roommate-finder/server   the Express backend
+#   /app/roommate-finder/dist     the built React app
 # ==========================================================
 
 
-# ==========================================================
-# STAGE 1: Build the React frontend
-# ==========================================================
-
-# Node.js environment used to compile React and TypeScript.
+# ---- Stage 1: build the React frontend ----
 FROM node:22-alpine AS build
+WORKDIR /app/roommate-finder
 
-# Working directory inside the container.
-WORKDIR /app
-
-# Copy dependency information first.
+# Install packages first, so Docker can reuse this step when only code changes.
 COPY roommate-finder/package.json roommate-finder/package-lock.json ./
-
-# Install all dependencies, including development tools
-# such as TypeScript and Vite.
 RUN npm ci
 
-# Copy the application source code into the container.
 COPY roommate-finder/ ./
-
-# Compile TypeScript and build the React frontend.
-# The resulting files are stored in /app/dist.
 RUN npm run build
 
 
-# ==========================================================
-# STAGE 2: Run the Express backend
-# ==========================================================
-
-# Start with a clean Node.js runtime image.
+# ---- Stage 2: run the Express server ----
 FROM node:22-alpine AS production
-
-WORKDIR /app
-
-# Copy application dependency information.
-COPY roommate-finder/package.json roommate-finder/package-lock.json ./
-
-# Install production dependencies only.
-# We no longer need Vite or TypeScript to run the server.
-RUN npm ci --omit=dev
-
-# Copy the Express backend.
-COPY roommate-finder/server/ ./server/
-
-# Copy the compiled React frontend from Stage 1.
-COPY --from=build /app/dist/ ./dist/
-
-# Set the environment to production.
+WORKDIR /app/roommate-finder
 ENV NODE_ENV=production
-
-# Default port used by the Express backend.
 ENV PORT=3001
 
-# Document the port the application listens on.
-EXPOSE 3001
+# Production packages only (no Vite or TypeScript needed to run).
+COPY roommate-finder/package.json roommate-finder/package-lock.json ./
+RUN npm ci --omit=dev
 
-# Start the Express backend when the container launches.
+COPY db/ /app/db/
+COPY roommate-finder/server/ ./server/
+COPY --from=build /app/roommate-finder/dist/ ./dist/
+
+# Run as the image's built-in non-root user.
+USER node
+EXPOSE 3001
 CMD ["node", "server/server.js"]

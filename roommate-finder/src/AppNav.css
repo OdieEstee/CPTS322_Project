@@ -1,26 +1,32 @@
-/* Top bar shown after logging in (App.tsx). */
+/* The top bar shown after logging in (App.tsx). */
 
 .app-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 60px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 12px 20px;
-  border-bottom: 1px solid #e6e9e3;
-  background: white;
-  font-family: Inter, system-ui, -apple-system, sans-serif;
+  gap: 16px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgb(255 255 255 / 92%);
+  backdrop-filter: blur(8px);
   font-size: 14px;
 }
 
 .app-nav-brand {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  margin-right: 8px;
-  border-radius: 10px;
-  background: #dff3df;
-  color: #27643c;
-  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--green);
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.app-nav-links {
+  display: flex;
+  gap: 4px;
 }
 
 .app-nav button {
@@ -28,8 +34,6 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #202321;
-  font: inherit;
   cursor: pointer;
 }
 
@@ -37,26 +41,39 @@
   background: #eef2ec;
 }
 
-.app-nav button.active {
-  background: #dff3df;
-  color: #27643c;
+.app-nav-links button.active {
+  background: var(--green-soft);
+  color: var(--green);
   font-weight: 650;
 }
 
 .app-nav-user {
   margin-left: auto;
   overflow: hidden;
-  color: #6c746d;
+  color: var(--text-muted);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-@media (max-width: 520px) {
+.app-nav-logout {
+  color: var(--text-muted);
+}
+
+@media (max-width: 720px) {
+  .app-nav {
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  .app-nav-brand {
+    font-size: 0; /* keep just the R logo */
+  }
+
   .app-nav-user {
     display: none;
   }
 
-  .app-nav button:last-child {
+  .app-nav-logout {
     margin-left: auto;
   }
 }

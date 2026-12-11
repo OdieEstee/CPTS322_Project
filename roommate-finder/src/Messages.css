@@ -1,4 +1,4 @@
-/* Messages page — matches the look of the Login and Details cards. */
+/* Messages.tsx — inbox and chat. Shared pieces are in index.css. */
 
 .messages-page {
   flex: 1;
@@ -7,25 +7,23 @@
   justify-content: center;
   padding: 24px;
   text-align: left;
-  color: #202321;
-  font-family: Inter, system-ui, -apple-system, sans-serif;
 }
 
 .messages-card {
   width: 100%;
   max-width: 960px;
-  height: min(720px, calc(100svh - 120px));
+  height: min(720px, calc(100svh - 108px));
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
   overflow: hidden;
   background: white;
-  border: 1px solid #e6e9e3;
+  border: 1px solid var(--border);
   border-radius: 20px;
-  box-shadow: 0 12px 40px rgb(30 50 30 / 7%);
+  box-shadow: 0 12px 40px rgb(30 50 30 / 8%);
 }
 
 .messages-card .muted {
-  color: #6c746d;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
@@ -42,13 +40,13 @@
   flex-direction: column;
   min-height: 0;
   padding: 20px 12px;
-  border-right: 1px solid #e6e9e3;
+  border-right: 1px solid var(--border);
   background: #fafbf9;
 }
 
 .match-list h2 {
   margin: 0 8px 14px;
-  color: #27643c;
+  color: var(--green);
   font-size: 20px;
   font-weight: 700;
   text-align: left;
@@ -86,7 +84,7 @@
 }
 
 .match.active {
-  background: #dff3df;
+  background: var(--green-soft);
 }
 
 .avatar {
@@ -96,8 +94,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #dff3df;
-  color: #27643c;
+  background: var(--green-soft);
+  color: var(--green);
   font-weight: 800;
 }
 
@@ -118,7 +116,7 @@
 
 .match-preview {
   overflow: hidden;
-  color: #6c746d;
+  color: var(--text-muted);
   font-size: 13px;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -137,7 +135,7 @@
   align-items: center;
   gap: 10px;
   padding: 16px 20px;
-  border-bottom: 1px solid #e6e9e3;
+  border-bottom: 1px solid var(--border);
 }
 
 .message-scroll {
@@ -153,10 +151,10 @@
   align-self: center;
   margin-bottom: 8px;
   padding: 6px 12px;
-  border: 1px solid #d9ded8;
+  border: 1px solid var(--input-border);
   border-radius: 999px;
   background: white;
-  color: #27643c;
+  color: var(--green);
   font: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -186,7 +184,7 @@
 
 .mine .bubble {
   border-radius: 16px 16px 4px 16px;
-  background: #27643c;
+  background: var(--green);
   color: white;
 }
 
@@ -198,17 +196,16 @@
 
 .chat-error {
   margin: 0 20px 8px;
-  color: #b3261e;
+  color: var(--danger);
   font-size: 13px;
 }
 
 .composer {
   display: flex;
-  flex-direction: row; /* the Login/Details CSS makes every form a column */
   align-items: stretch;
   gap: 10px;
   padding: 14px 20px;
-  border-top: 1px solid #e6e9e3;
+  border-top: 1px solid var(--border);
 }
 
 .composer textarea {
@@ -216,25 +213,18 @@
   max-height: 120px;
   padding: 11px 13px;
   resize: none;
-  border: 1px solid #d9ded8;
+  border: 1px solid var(--input-border);
   border-radius: 9px;
   outline: none;
-  color: #202321;
-  font: inherit;
   font-size: 15px;
   field-sizing: content; /* grows with the text in browsers that support it */
-}
-
-.composer textarea:focus {
-  border-color: #47875a;
-  box-shadow: 0 0 0 3px #47875a20;
 }
 
 .composer button {
   padding: 0 20px;
   border: 0;
   border-radius: 9px;
-  background: #27643c;
+  background: var(--green);
   color: white;
   font: inherit;
   font-weight: 650;
@@ -242,7 +232,7 @@
 }
 
 .composer button:hover {
-  background: #1e5030;
+  background: var(--green-dark);
 }
 
 .composer button:disabled {
@@ -260,6 +250,6 @@
   .match-list {
     max-height: 180px;
     border-right: 0;
-    border-bottom: 1px solid #e6e9e3;
+    border-bottom: 1px solid var(--border);
   }
 }

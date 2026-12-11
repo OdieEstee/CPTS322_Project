@@ -40,6 +40,7 @@ const profile = (name, overrides = {}) => ({
   bedtime: "23:00",
   cleanliness: "moderate",
   pets: "no",
+  hasPet: false,
   ...overrides
 });
 
@@ -196,13 +197,32 @@ test("compatibility scores", () => {
   assert.equal(compatibility(me, profile("Twin")), 100);
   assert.equal(
     compatibility(me, profile("Opposite", {
-      cleanliness: "very-clean", pets: "yes", bedtime: "18:00", hobbies: "knitting"
+      cleanliness: "very-clean", pets: "yes", hasPet: true, bedtime: "18:00", hobbies: "knitting"
     })),
-    15 // cleanliness is one step apart; nothing else lines up
+    15 // cleanliness is one step apart; nothing else lines up (Me is "no" on pets)
   );
   // Bedtimes wrap around midnight: 23:30 and 00:30 are an hour apart.
   assert.equal(
     compatibility(profile("A", { bedtime: "23:30" }), profile("B", { bedtime: "00:30" })),
     100
+  );
+});
+
+test("pet points compare each person's pet with the other's comfort", () => {
+  // Only the pets part varies here; everything else is identical (75 points).
+  const pets = (mine, theirs) =>
+    compatibility(profile("A", mine), profile("B", theirs)) - 75;
+
+  // Nobody has a pet: full points, whatever they answered.
+  assert.equal(pets({ pets: "no" }, { pets: "yes" }), 25);
+  // One has a pet: the other person's comfort decides, in either direction.
+  assert.equal(pets({ pets: "yes" }, { hasPet: true }), 25);
+  assert.equal(pets({ pets: "depends" }, { hasPet: true }), 15);
+  assert.equal(pets({ pets: "no" }, { hasPet: true }), 0);
+  assert.equal(pets({ hasPet: true }, { pets: "no" }), 0);
+  // Both have pets: the less comfortable person counts.
+  assert.equal(
+    pets({ hasPet: true, pets: "yes" }, { hasPet: true, pets: "depends" }),
+    15
   );
 });

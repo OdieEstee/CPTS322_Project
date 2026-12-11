@@ -1,43 +1,56 @@
-
 /*
- * App.tsx
+ * App.tsx — controls which page is on screen
  *
- * Controls the application flow:
- *   Login / Sign Up -> Details Setup (new users only) -> Home
+ *   Log In / Sign Up -> My Details (new users only) -> Home
  *
- * Once logged in, a top bar switches between Home, My Details and Messages.
- * Returning users who already saved their details go straight to Home.
- * A match on Home can open its chat directly in Messages.
+ * Once logged in, the top bar switches between Home, My Details and
+ * Messages. A match on Home can open its chat directly in Messages.
+ *
+ * The login is kept in sessionStorage, which belongs to one browser tab:
+ * refreshing the page keeps you logged in, and two tabs can be logged in
+ * as two different accounts at the same time.
  */
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import "./AppNav.css";
 import Login from "./Login.tsx";
 import Details from "./Details.tsx";
 import Home from "./Home.tsx";
 import Messages from "./Messages.tsx";
-import { apiFetch } from "./api.ts";
-
-// The user information returned by the backend after login/signup.
-// token proves who the user is on requests that need it (see api.ts).
-export interface AuthUser {
-  id: string;
-  email: string;
-  token: string;
-}
+import { apiFetch, ApiError, type AuthUser, type UserDetails } from "./api.ts";
 
 type Page = "home" | "details" | "messages";
 
 const PAGES: { id: Page; label: string }[] = [
-  { id: "home", label: "Home" },
+  { id: "home", label: "Discover" },
   { id: "details", label: "My Details" },
   { id: "messages", label: "Messages" }
 ];
 
+const SESSION_KEY = "roommate-finder-session";
+
+function loadSavedUser(): AuthUser | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? "null");
+    return saved?.id && saved?.token ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveUser(user: AuthUser | null) {
+  try {
+    if (user) sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    else sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    // Storage can be unavailable (e.g. some private modes); stay logged in for now.
+  }
+}
+
 function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [page, setPage] = useState<Page>("home");
-  const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(() => loadSavedUser() !== null);
   const [error, setError] = useState("");
 
   // The conversation Messages should open, e.g. right after a new match.
@@ -45,20 +58,40 @@ function App() {
 
   // Used on logout or when the server says the token expired: back to Login.
   const endSession = useCallback(() => {
+    saveUser(null);
     setUser(null);
     setPage("home");
     setChatMatchId(undefined);
   }, []);
 
-  // Opens Messages on one conversation (used by the match banner on Home).
-  function openChat(matchId: string) {
-    setChatMatchId(matchId);
-    setPage("messages");
-  }
+  // Logs a user in: new accounts (no name saved yet) start on My Details.
+  const startSession = useCallback(
+    (authUser: AuthUser) =>
+      apiFetch<UserDetails>("/api/details", authUser.token).then(
+        (details) => {
+          saveUser(authUser);
+          setUser(authUser);
+          setPage(details.name.trim() ? "home" : "details");
+          setError("");
+        },
+        (err) => {
+          saveUser(null);
+          if (!(err instanceof ApiError && err.status === 401)) {
+            setError("Unable to load your profile. Is the backend running?");
+          }
+        }
+      ),
+    []
+  );
 
-  // Switching tabs with the top bar opens Messages on its default conversation.
-  function goTo(id: Page) {
-    setChatMatchId(undefined);
+  // Pick up this tab's login after a refresh.
+  useEffect(() => {
+    const saved = loadSavedUser();
+    if (saved) startSession(saved).finally(() => setChecking(false));
+  }, [startSession]);
+
+  function goTo(id: Page, matchId?: string) {
+    setChatMatchId(matchId);
     setPage(id);
   }
 
@@ -70,73 +103,38 @@ function App() {
     endSession();
   }
 
-  // Called by Login after successful authentication.
-  async function handleAuthenticated(authUser: AuthUser) {
-    setLoading(true);
-    setError("");
-
-    try {
-      // Check whether this user has saved roommate details.
-      const response = await fetch(
-        `http://localhost:3001/api/details/${authUser.id}`
-      );
-
-      if (!response.ok) {
-        throw new Error("Could not load roommate details.");
-      }
-
-      const details = await response.json();
-
-      setUser(authUser);
-
-      // Existing users with completed details go to Home; new users set up details.
-      if (typeof details.name === "string" && details.name.trim()) {
-        setPage("home");
-      } else {
-        setPage("details");
-      }
-    } catch {
-      setError("Unable to load your profile. Check the backend connection.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  // Called after Details successfully saves the profile.
-  function handleDetailsSaved() {
-    setPage("home");
-  }
-
-  if (loading) {
-    return <p>Loading your profile...</p>;
+  if (checking) {
+    return <p className="page-status">Loading…</p>;
   }
 
   if (!user) {
-    return (
-      <>
-        <Login onAuthenticated={handleAuthenticated} />
-        {error && <p role="alert">{error}</p>}
-      </>
-    );
+    return <Login onAuthenticated={startSession} error={error} />;
   }
 
   return (
     <>
       <nav className="app-nav">
-        <span className="app-nav-brand">R</span>
-        {PAGES.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            className={page === id ? "active" : ""}
-            aria-current={page === id ? "page" : undefined}
-            onClick={() => goTo(id)}
-          >
-            {label}
-          </button>
-        ))}
-        <span className="app-nav-user">{user.email}</span>
-        <button type="button" onClick={logOut}>
+        <span className="app-nav-brand">
+          <span className="brand-mark small" aria-hidden="true">R</span>
+          Roommate Finder
+        </span>
+        <div className="app-nav-links">
+          {PAGES.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              className={page === id ? "active" : ""}
+              aria-current={page === id ? "page" : undefined}
+              onClick={() => goTo(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <span className="app-nav-user" title={user.email}>
+          {user.email}
+        </span>
+        <button type="button" className="app-nav-logout" onClick={logOut}>
           Log out
         </button>
       </nav>
@@ -144,12 +142,14 @@ function App() {
       {page === "home" && (
         <Home
           user={user}
-          onOpenChat={openChat}
+          onOpenChat={(matchId) => goTo("messages", matchId)}
           onEditDetails={() => goTo("details")}
           onSessionExpired={endSession}
         />
       )}
-      {page === "details" && <Details userId={user.id} onSaved={handleDetailsSaved} />}
+      {page === "details" && (
+        <Details user={user} onSaved={() => goTo("home")} onSessionExpired={endSession} />
+      )}
       {page === "messages" && (
         <Messages
           key={chatMatchId ?? "inbox"}

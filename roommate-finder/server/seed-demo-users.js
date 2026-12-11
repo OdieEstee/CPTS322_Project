@@ -16,20 +16,20 @@
  */
 
 import bcrypt from "bcryptjs";
-import { pool, ensureMessagingTables, ensureMatchingTables } from "./db.js";
+import { pool, ensureTables } from "./db.js";
 import { createPgStore } from "./store.js";
 
 export const DEMO_PASSWORD = "demo-password";
 
 const DEMO_USERS = [
-  { name: "Alex",   age: 22, hobbies: "Gaming, Hiking, Cooking",     bedtime: "23:00", cleanliness: "moderate",   pets: "no" },
-  { name: "Jordan", age: 20, hobbies: "Basketball, Gaming, Music",   bedtime: "00:30", cleanliness: "relaxed",    pets: "yes" },
-  { name: "Sam",    age: 24, hobbies: "Reading, Yoga, Cooking",      bedtime: "22:00", cleanliness: "very-clean", pets: "depends" },
-  { name: "Taylor", age: 21, hobbies: "Hiking, Photography, Coffee", bedtime: "23:30", cleanliness: "moderate",   pets: "depends" },
-  { name: "Morgan", age: 19, hobbies: "Music, Movies, Gaming",       bedtime: "01:00", cleanliness: "relaxed",    pets: "no" },
-  { name: "Casey",  age: 23, hobbies: "Running, Cooking, Reading",   bedtime: "22:30", cleanliness: "very-clean", pets: "no" },
-  { name: "Riley",  age: 22, hobbies: "Art, Coffee, Movies",         bedtime: "",      cleanliness: "moderate",   pets: "yes" },
-  { name: "Jamie",  age: 25, hobbies: "Climbing, Hiking, Board games", bedtime: "23:00", cleanliness: "moderate", pets: "no" }
+  { name: "Alex",   age: 22, hobbies: "Gaming, Hiking, Cooking",       bedtime: "23:00", cleanliness: "moderate",   pets: "no",      hasPet: false },
+  { name: "Jordan", age: 20, hobbies: "Basketball, Gaming, Music",     bedtime: "00:30", cleanliness: "relaxed",    pets: "yes",     hasPet: true },
+  { name: "Sam",    age: 24, hobbies: "Reading, Yoga, Cooking",        bedtime: "22:00", cleanliness: "very-clean", pets: "depends", hasPet: false },
+  { name: "Taylor", age: 21, hobbies: "Hiking, Photography, Coffee",   bedtime: "23:30", cleanliness: "moderate",   pets: "depends", hasPet: false },
+  { name: "Morgan", age: 19, hobbies: "Music, Movies, Gaming",         bedtime: "01:00", cleanliness: "relaxed",    pets: "no",      hasPet: false },
+  { name: "Casey",  age: 23, hobbies: "Running, Cooking, Reading",     bedtime: "22:30", cleanliness: "very-clean", pets: "no",      hasPet: false },
+  { name: "Riley",  age: 22, hobbies: "Art, Coffee, Movies",           bedtime: "",      cleanliness: "moderate",   pets: "yes",     hasPet: true },
+  { name: "Jamie",  age: 25, hobbies: "Climbing, Hiking, Board games", bedtime: "23:00", cleanliness: "moderate",   pets: "no",      hasPet: false }
 ];
 
 const emailFor = (name) => `${name.toLowerCase()}@demo.roommate`;
@@ -46,8 +46,7 @@ if (likeMeIndex !== -1 && !likeMeEmail) {
 const store = createPgStore(pool);
 
 try {
-  await ensureMessagingTables();
-  await ensureMatchingTables();
+  await ensureTables();
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
   const demoIds = [];
@@ -66,13 +65,13 @@ try {
 
     await pool.query(
       `INSERT INTO user_details
-         (user_id, name, age, hobbies, bedtime, cleanliness, pets)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+         (user_id, name, age, hobbies, bedtime, cleanliness, pets, has_pet)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        ON CONFLICT (user_id) DO UPDATE SET
          name = EXCLUDED.name, age = EXCLUDED.age, hobbies = EXCLUDED.hobbies,
          bedtime = EXCLUDED.bedtime, cleanliness = EXCLUDED.cleanliness,
-         pets = EXCLUDED.pets, updated_at = NOW()`,
-      [id, user.name, user.age, user.hobbies, user.bedtime || null, user.cleanliness, user.pets]
+         pets = EXCLUDED.pets, has_pet = EXCLUDED.has_pet, updated_at = NOW()`,
+      [id, user.name, user.age, user.hobbies, user.bedtime || null, user.cleanliness, user.pets, user.hasPet]
     );
   }
 

@@ -1,140 +1,22 @@
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Inter, system-ui, -apple-system, sans-serif;
-  color: #202321;
-  background: #f3f5f1;
-}
-
-button,
-input,
-select {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-.page {
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: safe center;
-  padding: 24px;
-}
+/* Details.tsx — the My Details form. Shared pieces are in index.css. */
 
 .details-card {
   width: 100%;
-  max-width: 520px;
+  max-width: 540px;
   padding: 36px;
-  background: white;
-  border: 1px solid #e6e9e3;
-  border-radius: 20px;
-  box-shadow: 0 12px 40px rgb(30 50 30 / 7%);
 }
 
-.brand-mark {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  margin: 0 auto 16px;
-  border-radius: 14px;
-  background: #dff3df;
-  color: #27643c;
-  font-size: 24px;
-  font-weight: 800;
-}
-
-h1,
-.subtitle {
+.details-card h1 {
+  font-size: 26px;
   text-align: center;
 }
 
-h1 {
-  margin: 0;
-  color: #27643c;
-  font-size: 25px;
-}
-
-.subtitle {
-  margin: 8px 0 26px;
-  color: #6c746d;
-  font-size: 14px;
-}
-
-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.field-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-label {
-  margin-top: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  text-align: left;
-}
-
-input,
-select {
-  width: 100%;
-  padding: 12px 13px;
-  border: 1px solid #d9ded8;
-  border-radius: 9px;
-  outline: none;
-  background: white;
-  color: #202321;
-}
-
-input:focus,
-select:focus {
-  border-color: #47875a;
-  box-shadow: 0 0 0 3px #47875a20;
-}
-
-.submit-button {
-  margin-top: 12px;
-  padding: 13px;
-  border: 0;
-  border-radius: 9px;
-  background: #27643c;
-  color: white;
-  font-weight: 650;
-}
-
-.submit-button:hover {
-  background: #1e5030;
-}
-
-.submit-button:disabled {
-  opacity: 0.65;
-  cursor: wait;
+.details-card .field.grow {
+  flex: 3;
 }
 
 @media (max-width: 480px) {
   .details-card {
     padding: 26px 20px;
-  }
-
-  .field-row {
-    grid-template-columns: 1fr;
   }
 }

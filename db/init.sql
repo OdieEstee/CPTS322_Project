@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS users (
 -- TABLE: user_details
 -- One row per user, holding what they entered on the Details page.
 -- A brand-new account has NO row here yet; the row is created the first time
--- the user saves the Details form (PUT /api/details/:userId).
+-- the user saves the Details form (PUT /api/details).
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS user_details (
     -- Links these details to their account in the users table.
@@ -69,12 +69,22 @@ CREATE TABLE IF NOT EXISTS user_details (
     -- Only the options offered on the Details page are allowed.
     cleanliness  VARCHAR(20)  NOT NULL
                  CHECK (cleanliness IN ('relaxed', 'moderate', 'very-clean')),
+    -- pets:    is this person comfortable living with a roommate's pet?
+    -- has_pet: does this person have a pet of their own?
     pets         VARCHAR(10)  NOT NULL
                  CHECK (pets IN ('yes', 'no', 'depends')),
+    has_pet      BOOLEAN      NOT NULL DEFAULT FALSE,
 
     -- When the details were last saved; the server updates this on each save.
     updated_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
+
+
+-- Adds has_pet to a user_details table created before that column existed
+-- (the server runs this file on every start). Existing users start as FALSE
+-- and can tick the box on My Details.
+ALTER TABLE user_details
+    ADD COLUMN IF NOT EXISTS has_pet BOOLEAN NOT NULL DEFAULT FALSE;
 
 
 -- -----------------------------------------------------------------------------

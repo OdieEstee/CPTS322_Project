@@ -7,18 +7,22 @@
  *   Cleanliness  30   same level 30, one step apart 15
  *   Bedtime      25   within 1 hour 25, 2 hours 15, 3 hours 8
  *                     (12 if either person didn't give a bedtime)
- *   Pets         25   same answer 25, either says "depends" 15
+ *   Pets         25   nobody has a pet 25; otherwise it depends on how the
+ *                     other person feels about that pet: "yes" 25,
+ *                     "depends" 15, "no" 0 (if both have pets, the lower
+ *                     of the two counts)
  *   Hobbies      20   2+ shared 20, 1 shared 12
  *
  * Details use the same values the Details form saves (e.g. cleanliness is
- * "relaxed", "moderate" or "very-clean"; bedtime is "23:00" or "").
+ * "relaxed", "moderate" or "very-clean"; bedtime is "23:00" or ""; pets is
+ * "yes", "no" or "depends" and hasPet is true or false).
  */
 
-const CLEANLINESS_ORDER = ["relaxed", "moderate", "very-clean"];
+import { CLEANLINESS_LEVELS } from "./validate.js";
 
 function cleanlinessPoints(a, b) {
   const gap = Math.abs(
-    CLEANLINESS_ORDER.indexOf(a) - CLEANLINESS_ORDER.indexOf(b)
+    CLEANLINESS_LEVELS.indexOf(a) - CLEANLINESS_LEVELS.indexOf(b)
   );
   if (gap === 0) return 30;
   if (gap === 1) return 15;
@@ -45,10 +49,15 @@ function bedtimePoints(a, b) {
   return 0;
 }
 
-function petsPoints(a, b) {
-  if (a === b) return 25;
-  if (a === "depends" || b === "depends") return 15;
-  return 0;
+// How well someone who is "yes" / "depends" / "no" on pets would live with
+// a roommate's pet.
+const PET_COMFORT_POINTS = { yes: 25, depends: 15, no: 0 };
+
+function petsPoints(mine, theirs) {
+  let points = 25; // no pets in the home: nothing to disagree about
+  if (theirs.hasPet) points = Math.min(points, PET_COMFORT_POINTS[mine.pets] ?? 0);
+  if (mine.hasPet) points = Math.min(points, PET_COMFORT_POINTS[theirs.pets] ?? 0);
+  return points;
 }
 
 // "Gaming, hiking,  Cooking" -> Set {"gaming", "hiking", "cooking"}
@@ -76,7 +85,7 @@ export function compatibility(mine, theirs) {
   return (
     cleanlinessPoints(mine.cleanliness, theirs.cleanliness) +
     bedtimePoints(mine.bedtime, theirs.bedtime) +
-    petsPoints(mine.pets, theirs.pets) +
+    petsPoints(mine, theirs) +
     hobbyPoints(mine.hobbies, theirs.hobbies)
   );
 }

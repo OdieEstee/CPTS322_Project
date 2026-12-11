@@ -1,0 +1,14 @@
+# =============================================================================
+# Caddyfile — HTTPS in front of the app (used by "docker compose --profile app")
+#
+# Caddy gets a free HTTPS certificate automatically for SITE_ADDRESS (set in
+# .env) and forwards every request to the app container.
+#
+# No domain? Use your server's public IP with sslip.io, e.g. for 3.91.12.34:
+#     SITE_ADDRESS=3-91-12-34.sslip.io
+# =============================================================================
+
+{$SITE_ADDRESS:localhost} {
+	encode gzip
+	reverse_proxy app:3001
+}
